@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0A1931">
+  <meta name="description" content="Read the Terms and Conditions for using ECHOX services and website.">
+  <title>Terms & Conditions | ECHOX</title>
+
+  <style>
+    :root {
+      --navy: #0A1931;
+      --blue: #1A3D63;
+      --medium: #4A7FA7;
+      --light: #B3CFE5;
+      --white: #F6FAFD;
+      --muted: #91A8BC;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 100px;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: Arial, Helvetica, sans-serif;
+      background:
+        radial-gradient(circle at 50% 25%, rgba(74,127,167,0.16), transparent 38%),
+        linear-gradient(145deg, #071326, var(--navy), #102947);
+      color: var(--white);
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      width: 320px;
+      height: 320px;
+      border: 1px solid rgba(179,207,229,0.08);
+      border-radius: 50%;
+      pointer-events: none;
+      animation: float 12s ease-in-out infinite alternate;
+      z-index: 0;
+    }
+
+    body::before {
+      top: -150px;
+      left: -120px;
+    }
+
+    body::after {
+      bottom: -170px;
+      right: -120px;
+      width: 420px;
+      height: 420px;
+      animation-delay: -5s;
+    }
+
+    @keyframes float {
+      from {
+        transform: translateY(0) rotate(0deg);
+      }
+      to {
+        transform: translateY(35px) rotate(15deg);
+      }
+    }
+
+    a {
+      color: var(--light);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    header {
+      width: 100%;
+      padding: 23px 7%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(7,19,38,0.88);
+      backdrop-filter: blur(15px);
+      border-bottom: 1px solid rgba(179,207,229,0.08);
+    }
+
+    .logo {
+      color: var(--white);
+      text-decoration: none;
+      font-size: 27px;
+      font-weight: 800;
+      letter-spacing: 4px;
+      flex-shrink: 0;
+    }
+
+    .logo span {
+      color: var(--light);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 25px;
+    }
+
+    .nav-links a {
+      color: #c4d4e2;
+      font-size: 13px;
+      font-weight: 600;
+      transition: 0.25s;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--light);
+    }
+
+    .menu-btn {
+      display: none;
+      border: 1px solid rgba(179,207,229,0.2);
+      background: rgba(255,255,255,0.04);
+      color: var(--white);
+      width: 42px;
+      height: 40px;
+      border-radius: 7px;
+      font-size: 22px;
+      cursor: pointer;
+    }
+
+    .hero {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 85px 20px 65px;
+      border-bottom: 1px solid rgba(179,207,229,0.08);
+    }
+
+    .eyebrow {
+      color: var(--light);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+
+    .hero h1 {
+      font-size: clamp(35px, 6vw, 57px);
+      font-weight: 800;
+      letter-spacing: -1px;
+      margin-bottom: 18px;
+      background: linear-gradient(135deg, #F6FAFD, #B3CFE5 65%, #4A7FA7);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero p {
+      max-width: 650px;
+      margin: auto;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.8;
+    }
+
+    .last-updated {
+      display: inline-block;
+      margin-top: 24px;
+      padding: 8px 16px;
+      border: 1px solid rgba(179,207,229,0.2);
+      border-radius: 30px;
+      color: var(--light);
+      background: rgba(179,207,229,0.05);
+      font-size: 11px;
+      letter-spacing: 1px;
+    }
+
+    .page-layout {
+      max-width: 1200px;
+      margin: 65px auto 85px;
+      padding: 0 25px;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 35px;
+      align-items: start;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* CONTENTS - ALWAYS VERTICAL */
+
+    .toc {
+      position: sticky;
+      top: 105px;
+      padding: 25px 20px;
+      border: 1px solid rgba(179,207,229,0.13);
+      border-radius: 12px;
+      background: rgba(255,255,255,0.035);
+      backdrop-filter: blur(12px);
+    }
+
+    .toc h3 {
+      color: var(--white);
+      font-size: 14px;
+      letter-spacing: 1px;
+      margin-bottom: 18px;
+    }
+
+    .toc a {
+      display: block;
+      width: 100%;
+      padding: 9px 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+      border-bottom: 1px solid rgba(179,207,229,0.07);
+      transition: 0.25s;
+    }
+
+    .toc a:last-child {
+      border-bottom: none;
+    }
+
+    .toc a:hover {
+      color: var(--light);
+      padding-left: 5px;
+      text-decoration: none;
+    }
+
+    .content {
+      min-width: 0;
+      padding: 38px 40px;
+      border: 1px solid rgba(179,207,229,0.13);
+      border-radius: 13px;
+      background: rgba(255,255,255,0.035);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 15px 50px rgba(0,0,0,0.12);
+    }
+
+    .intro {
+      color: #b3c5d6;
+      font-size: 14px;
+      line-height: 1.9;
+      padding-bottom: 25px;
+      margin-bottom: 30px;
+      border-bottom: 1px solid rgba(179,207,229,0.13);
+    }
+
+    .section {
+      margin-bottom: 35px;
+      scroll-margin-top: 110px;
+    }
+
+    .section h2 {
+      color: var(--light);
+      font-size: 19px;
+      margin-bottom: 13px;
+      line-height: 1.5;
+      font-weight: 700;
+    }
+
+    .section p {
+      color: #a9bdcf;
+      font-size: 13px;
+      line-height: 1.9;
+      margin-bottom: 12px;
+    }
+
+    .section ul {
+      padding-left: 22px;
+      color: #a9bdcf;
+      font-size: 13px;
+      line-height: 1.9;
+      margin: 12px 0 15px;
+    }
+
+    .section li {
+      margin-bottom: 7px;
+      padding-left: 4px;
+    }
+
+    .section li::marker {
+      color: var(--medium);
+    }
+
+    .notice {
+      padding: 20px;
+      margin-top: 30px;
+      border-left: 3px solid var(--medium);
+      border-radius: 6px;
+      background: rgba(74,127,167,0.10);
+      color: #c4d6e5;
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .contact-card {
+      padding: 25px;
+      margin-top: 20px;
+      border: 1px solid rgba(179,207,229,0.16);
+      border-radius: 10px;
+      background: rgba(74,127,167,0.09);
+    }
+
+    .contact-card h3 {
+      color: var(--white);
+      font-size: 18px;
+      margin-bottom: 14px;
+    }
+
+    .contact-card p {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+
+    .contact-card a {
+      color: var(--light);
+      font-weight: 600;
+    }
+
+    footer {
+      position: relative;
+      z-index: 1;
+      padding: 55px 7% 22px;
+      border-top: 1px solid rgba(179,207,229,0.10);
+      background: rgba(4,13,27,0.45);
+    }
+
+    .footer-grid {
+      max-width: 1150px;
+      margin: auto;
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 45px;
+    }
+
+    .footer-brand h2 {
+      color: var(--white);
+      font-size: 26px;
+      letter-spacing: 3px;
+      margin-bottom: 14px;
+    }
+
+    .footer-brand h2 span {
+      color: var(--light);
+    }
+
+    .footer-brand p {
+      max-width: 340px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.9;
+    }
+
+    .footer-column h3 {
+      color: var(--white);
+      font-size: 13px;
+      margin-bottom: 17px;
+      letter-spacing: 1px;
+    }
+
+    .footer-column a {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 11px;
+      transition: 0.25s;
+    }
+
+    .footer-column a:hover {
+      color: var(--light);
+      padding-left: 3px;
+      text-decoration: none;
+    }
+
+    .footer-bottom {
+      max-width: 1150px;
+      margin: 38px auto 0;
+      padding-top: 20px;
+      border-top: 1px solid rgba(179,207,229,0.09);
+      text-align: center;
+      color: #718BA3;
+      font-size: 12px;
+    }
+
+    .footer-bottom span {
+      color: var(--light);
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    @media (max-width: 900px) {
+      header {
+        padding: 20px 5%;
+      }
+
+      .menu-btn {
+        display: block;
+      }
+
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        width: 100%;
+        padding: 22px 6% 25px;
+        background: rgba(7,19,38,0.98);
+        border-bottom: 1px solid rgba(179,207,229,0.12);
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 18px;
+      }
+
+      .nav-links.show {
+        display: flex;
+      }
+
+      .page-layout {
+        grid-template-columns: 1fr;
+        margin-top: 40px;
+        gap: 22px;
+      }
+
+      .toc {
+        position: relative;
+        top: 0;
+      }
+
+      /* Do not change .toc a to inline-block here */
+    }
+
+    @media (max-width: 600px) {
+      header {
+        padding: 19px 6%;
+      }
+
+      .logo {
+        font-size: 24px;
+      }
+
+      .hero {
+        padding: 65px 20px 50px;
+      }
+
+      .hero p {
+        font-size: 13px;
+      }
+
+      .page-layout {
+        padding: 0 15px;
+        margin: 30px auto 60px;
+      }
+
+      .content {
+        padding: 25px 19px;
+      }
+
+      .section h2 {
+        font-size: 17px;
+      }
+
+      .section p,
+      .section ul {
+        font-size: 12px;
+      }
+
+      .toc {
+        padding: 23px 20px;
+      }
+
+      .toc a {
+        display: block;
+        width: 100%;
+        font-size: 13px;
+        padding: 10px 0;
+      }
+
+      .footer-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 30px 20px;
+      }
+
+      .footer-brand {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .footer-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .footer-brand {
+        grid-column: auto;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <a href="index.html" class="logo" aria-label="ECHOX Home">
+      ECHO<span>X</span>
+    </a>
+
+    <button
+      type="button"
+      class="menu-btn"
+      id="menuBtn"
+      aria-label="Toggle navigation"
+      aria-expanded="false"
+    >☰</button>
+
+    <nav class="nav-links" id="navLinks">
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="services.html">Services</a>
+      <a href="demos.html">Demos</a>
+      <a href="upcoming.html">Upcoming</a>
+      <a href="contact.html">Contact</a>
+      <a href="login.html">Login</a>
+    </nav>
+  </header>
+
+  <main>
+
+    <section class="hero">
+      <div class="eyebrow">ECHOX · Legal Information</div>
+
+      <h1>Terms & Conditions</h1>
+
+      <p>
+        Please read these terms carefully before using the ECHOX website,
+        creating an account, or requesting our services.
+      </p>
+
+      <div class="last-updated">
+        Last updated: December 2026
+      </div>
+    </section>
+
+    <div class="page-layout">
+
+      <aside class="toc">
+        <h3>CONTENTS</h3>
+
+        <a href="#acceptance">01. Acceptance of Terms</a>
+        <a href="#about">02. About ECHOX</a>
+        <a href="#eligibility">03. Eligibility</a>
+        <a href="#accounts">04. User Accounts</a>
+        <a href="#services">05. Services</a>
+        <a href="#payments">06. Payments & Pricing</a>
+        <a href="#responsibilities">07. User Responsibilities</a>
+        <a href="#ip">08. Intellectual Property</a>
+        <a href="#submissions">09. Enquiries & Submissions</a>
+        <a href="#communication">10. Communication</a>
+        <a href="#third-party">11. Third-Party Services</a>
+        <a href="#availability">12. Website Availability</a>
+        <a href="#liability">13. Limitation of Liability</a>
+        <a href="#termination">14. Account Termination</a>
+        <a href="#changes">15. Changes to Terms</a>
+        <a href="#law">16. Governing Law</a>
+        <a href="#contact">17. Contact Us</a>
+      </aside>
+
+      <article class="content">
+
+        <p class="intro">
+          These Terms and Conditions govern your access to and use of the
+          ECHOX website and services. By accessing our website, registering
+          for an account, or using our services, you agree to these terms.
+          If you do not agree, please do not use the website or services.
+        </p>
+
+        <section class="section" id="acceptance">
+          <h2>01. Acceptance of Terms</h2>
+
+          <p>
+            By accessing, browsing, registering on, or using the ECHOX
+            platform, you acknowledge that you have read, understood, and
+            agreed to these Terms and Conditions.
+          </p>
+
+          <p>
+            These terms apply to visitors, registered users, customers,
+            and anyone interacting with ECHOX through its website or
+            services.
+          </p>
+        </section>
+
+        <section class="section" id="about">
+          <h2>02. About ECHOX</h2>
+
+          <p>
+            ECHOX provides website design and related digital services.
+            Our platform allows visitors to explore our work, learn about
+            our services, submit enquiries, create accounts, and
+            communicate with our team.
+          </p>
+
+          <p>
+            Information displayed on the website is provided for general
+            informational and promotional purposes. Specific project
+            commitments are subject to separate discussions and written
+            agreements where applicable.
+          </p>
+        </section>
+
+        <section class="section" id="eligibility">
+          <h2>03. Eligibility</h2>
+
+          <p>
+            You must be legally capable of entering into an agreement
+            under applicable law to independently accept these terms and
+            purchase services.
+          </p>
+
+          <p>
+            If you are using the website on behalf of a business or
+            organisation, you confirm that you have the authority to
+            represent that organisation.
+          </p>
+        </section>
+
+        <section class="section" id="accounts">
+          <h2>04. User Accounts</h2>
+
+          <p>
+            Certain features of ECHOX may require you to create an
+            account. When registering, you agree to provide accurate
+            and current information.
+          </p>
+
+          <ul>
+            <li>You must provide a valid email address.</li>
+            <li>You must keep your login credentials confidential.</li>
+            <li>You are responsible for activity carried out through your account.</li>
+            <li>You must notify us if you suspect unauthorised access.</li>
+            <li>You must not create accounts using false or misleading information.</li>
+            <li>You must not attempt to access another user's account.</li>
+          </ul>
+
+          <p>
+            Email verification may be required to activate an account.
+            Password recovery is handled through the available
+            email-based recovery process.
+          </p>
+
+          <p>
+            ECHOX may restrict or suspend accounts that violate these
+            terms or create security risks.
+          </p>
+        </section>
+
+        <section class="section" id="services">
+          <h2>05. Services</h2>
+
+          <p>ECHOX may provide services including:</p>
+
+          <ul>
+            <li>Business and company website development.</li>
+            <li>E-commerce website development.</li>
+            <li>Portfolio and personal websites.</li>
+            <li>Landing pages and promotional websites.</li>
+            <li>Custom website solutions.</li>
+            <li>Website redesign and improvement.</li>
+            <li>Other digital services announced by ECHOX.</li>
+          </ul>
+
+          <p>
+            Service availability, project scope, delivery timelines,
+            revisions, technical requirements, and final pricing will be
+            discussed and agreed upon separately for each project.
+          </p>
+
+          <p>
+            A demonstration website or portfolio example does not
+            automatically represent a final deliverable or guarantee
+            that every feature shown is included in a customer project.
+          </p>
+        </section>
+
+        <section class="section" id="payments">
+          <h2>06. Payments & Pricing</h2>
+
+          <p>
+            Prices, payment schedules, advance payments, and other
+            commercial conditions will be communicated before a project
+            begins.
+          </p>
+
+          <ul>
+            <li>Project pricing may vary depending on requirements and complexity.</li>
+            <li>Additional features or scope changes may involve additional charges.</li>
+            <li>Third-party expenses, such as domain or hosting costs, may be separate.</li>
+            <li>Any applicable refund or cancellation conditions should be agreed upon before payment.</li>
+          </ul>
+
+          <p>
+            No payment obligation is created merely by browsing the ECHOX
+            website or viewing a demonstration project.
+          </p>
+        </section>
+
+        <section class="section" id="responsibilities">
+          <h2>07. User Responsibilities</h2>
+
+          <p>
+            You agree to use ECHOX responsibly and lawfully. You must not:
+          </p>
+
+          <ul>
+            <li>Use the website for unlawful, fraudulent, or harmful activities.</li>
+            <li>Attempt to hack, disrupt, damage, or overload the platform.</li>
+            <li>Access restricted areas without permission.</li>
+            <li>Upload malicious code, harmful files, or abusive content.</li>
+            <li>Impersonate another person or organisation.</li>
+            <li>Misuse the enquiry, messaging, or notification features.</li>
+            <li>Copy or misuse ECHOX content without permission.</li>
+          </ul>
+
+          <p>
+            You are responsible for ensuring that information and
+            materials you submit to ECHOX are lawful and that you have
+            the necessary rights to share them.
+          </p>
+        </section>
+
+        <section class="section" id="ip">
+          <h2>08. Intellectual Property</h2>
+
+          <p>
+            Unless otherwise stated, the ECHOX name, branding, logos,
+            website design, text, graphics, and original materials
+            displayed on this platform are owned by or licensed to ECHOX.
+          </p>
+
+          <p>
+            You may view and use the website for personal or legitimate
+            business enquiries. You may not reproduce, distribute,
+            modify, sell, or commercially exploit ECHOX materials
+            without prior written permission.
+          </p>
+
+          <p>
+            Ownership and usage rights for customer-specific project
+            deliverables will be determined by the agreement made for
+            that project.
+          </p>
+        </section>
+
+        <section class="section" id="submissions">
+          <h2>09. Enquiries & Submissions</h2>
+
+          <p>
+            When submitting an enquiry, project request, message, or
+            other information through ECHOX, you agree that the
+            information is accurate and does not violate another
+            person's rights.
+          </p>
+
+          <p>
+            You authorise ECHOX to use the submitted information to
+            review your request, respond to you, communicate about a
+            potential project, and provide related support.
+          </p>
+
+          <p>
+            Submitting an enquiry does not guarantee acceptance of a
+            project, a particular price, or a delivery date.
+          </p>
+        </section>
+
+        <section class="section" id="communication">
+          <h2>10. Communication</h2>
+
+          <p>
+            Registered users may be able to communicate with ECHOX
+            through available account messaging and support features.
+          </p>
+
+          <p>
+            You agree not to send abusive, threatening, unlawful,
+            misleading, or spam messages. ECHOX may moderate or
+            restrict messaging features when necessary to protect
+            users and the platform.
+          </p>
+
+          <p>
+            We will make reasonable efforts to respond to enquiries,
+            but response times are not guaranteed unless separately agreed.
+          </p>
+        </section>
+
+        <section class="section" id="third-party">
+          <h2>11. Third-Party Services and Links</h2>
+
+          <p>
+            The ECHOX website may use or link to third-party services,
+            platforms, hosting providers, payment providers, or external
+            websites.
+          </p>
+
+          <p>
+            These services may have their own terms, privacy policies,
+            and operational conditions. ECHOX does not control all
+            third-party services and is not responsible for their
+            independent content, availability, or policies.
+          </p>
+        </section>
+
+        <section class="section" id="availability">
+          <h2>12. Website Availability</h2>
+
+          <p>
+            We aim to keep the ECHOX website available and functioning
+            properly. However, uninterrupted access cannot be guaranteed.
+          </p>
+
+          <p>
+            The website may occasionally be unavailable due to
+            maintenance, updates, technical problems, hosting issues,
+            security measures, or circumstances beyond our control.
+          </p>
+
+          <p>
+            We may modify, suspend, or discontinue website features
+            when reasonably necessary.
+          </p>
+        </section>
+
+        <section class="section" id="liability">
+          <h2>13. Limitation of Liability</h2>
+
+          <p>
+            To the extent permitted by applicable law, ECHOX will not
+            be responsible for indirect, incidental, special, or
+            consequential losses arising from the use of, or inability
+            to use, the website or its features.
+          </p>
+
+          <p>
+            ECHOX does not guarantee that the website will always be
+            error-free, secure, or compatible with every device or browser.
+          </p>
+
+          <p>
+            Nothing in these terms excludes or limits liability where
+            such exclusion or limitation is prohibited by applicable law.
+          </p>
+        </section>
+
+        <section class="section" id="termination">
+          <h2>14. Account Suspension or Termination</h2>
+
+          <p>
+            ECHOX may suspend, restrict, or terminate access to an
+            account if there is reasonable evidence of misuse, security
+            concerns, fraudulent activity, violation of these terms,
+            or other circumstances requiring protective action.
+          </p>
+
+          <p>
+            You may stop using the website at any time. For account-related
+            requests, contact us through the details provided below.
+          </p>
+        </section>
+
+        <section class="section" id="changes">
+          <h2>15. Changes to These Terms</h2>
+
+          <p>
+            ECHOX may update these Terms and Conditions from time to
+            time to reflect changes in services, website functionality,
+            operational requirements, or applicable law.
+          </p>
+
+          <p>
+            Updated terms will be published on this page with a revised
+            update date. Your continued use of the website after changes
+            are published indicates acceptance of the updated terms,
+            to the extent permitted by law.
+          </p>
+        </section>
+
+        <section class="section" id="law">
+          <h2>16. Governing Law and Jurisdiction</h2>
+
+          <p>
+            These terms are governed by the laws of India, subject to
+            applicable legal requirements.
+          </p>
+
+          <p>
+            Any dispute arising from the use of the ECHOX website or
+            services will be subject to the jurisdiction of the
+            competent courts in India.
+          </p>
+        </section>
+
+        <section class="section" id="contact">
+          <h2>17. Contact Us</h2>
+
+          <p>
+            If you have questions about these Terms and Conditions or
+            need assistance with an account or service, contact ECHOX:
+          </p>
+
+          <div class="contact-card">
+            <h3>ECHOX Support</h3>
+
+            <p>
+              Email:
+              <a href="mailto:officialechox1@gmail.com">
+                officialechox1@gmail.com
+              </a>
+            </p>
+
+            <p>
+              Phone:
+              <a href="tel:+918050526318">+91 80505 26318</a>
+            </p>
+
+            <p>
+              Website:
+              <a href="https://echox.co.in">echox.co.in</a>
+            </p>
+
+            <p>
+              Contact page:
+              <a href="contact.html">Send an enquiry</a>
+            </p>
+          </div>
+        </section>
+
+        <div class="notice">
+          By continuing to use ECHOX, you acknowledge that you have read
+          and understood these Terms and Conditions.
+        </div>
+
+      </article>
+    </div>
+
+  </main>
+
+  <footer>
+
+    <div class="footer-grid">
+
+      <div class="footer-brand">
+        <h2>ECHO<span>X</span></h2>
+
+        <p>
+          Building modern digital experiences through creative design,
+          technology, and practical web solutions.
+        </p>
+      </div>
+
+      <div class="footer-column">
+        <h3>EXPLORE</h3>
+        <a href="index.html">Home</a>
+        <a href="about.html">About Us</a>
+        <a href="services.html">Services</a>
+        <a href="demos.html">Our Work</a>
+        <a href="contact.html">Contact</a>
+      </div>
+
+      <div class="footer-column">
+        <h3>LEGAL</h3>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms & Conditions</a>
+        <a href="login.html">My Account</a>
+      </div>
+
+    </div>
+
+    <div class="footer-bottom">
+      © <span id="year"></span>
+      <span>ECHOX</span>. All rights reserved.
+    </div>
+
+  </footer>
+
+  <script>
+    // Automatically update copyright year
+    document.getElementById("year").textContent =
+      new Date().getFullYear();
+
+    // Mobile navigation
+    const menuBtn = document.getElementById("menuBtn");
+    const navLinks = document.getElementById("navLinks");
+
+    menuBtn.addEventListener("click", function () {
+      const isOpen = navLinks.classList.toggle("show");
+
+      menuBtn.setAttribute("aria-expanded", String(isOpen));
+      menuBtn.textContent = isOpen ? "✕" : "☰";
+    });
+
+    // Close menu after selecting a navigation link
+    navLinks.querySelectorAll("a").forEach(function (link) {
+      link.addEventListener("click", function () {
+        navLinks.classList.remove("show");
+        menuBtn.setAttribute("aria-expanded", "false");
+        menuBtn.textContent = "☰";
+      });
+    });
+
+    // Smooth scrolling for contents navigation
+    document.querySelectorAll(".toc a").forEach(function (link) {
+      link.addEventListener("click", function (event) {
+        const target = document.querySelector(
+          link.getAttribute("href")
+        );
+
+        if (target) {
+          event.preventDefault();
+
+          target.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+          });
+
+          history.replaceState(
+            null,
+            "",
+            link.getAttribute("href")
+          );
+        }
+      });
+    });
+  </script>
+
+</body>
+</html>

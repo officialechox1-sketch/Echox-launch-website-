@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0A1931">
+  <meta name="description" content="Login to your ECHOX customer account.">
+  <title>Login | ECHOX</title>
+
+  <style>
+    :root {
+      --navy:#0A1931;
+      --blue:#1A3D63;
+      --medium:#4A7FA7;
+      --light:#B3CFE5;
+      --white:#F6FAFD;
+      --muted:#91A8BC;
+      --danger:#ff8c8c;
+      --success:#8de0b0;
+    }
+
+    *{margin:0;padding:0;box-sizing:border-box}
+
+    body{
+      min-height:100vh;
+      font-family:Arial,Helvetica,sans-serif;
+      background:
+        radial-gradient(circle at 50% 40%,rgba(74,127,167,.16),transparent 38%),
+        linear-gradient(145deg,#071326,var(--navy),#102947);
+      color:var(--white);
+      display:flex;
+      flex-direction:column;
+      overflow-x:hidden;
+      position:relative;
+    }
+
+    body::before,body::after{
+      content:"";
+      position:fixed;
+      width:320px;height:320px;
+      border:1px solid rgba(179,207,229,.08);
+      border-radius:50%;
+      pointer-events:none;
+      animation:float 12s ease-in-out infinite alternate;
+    }
+
+    body::before{top:-150px;left:-120px}
+    body::after{
+      bottom:-170px;right:-120px;
+      width:420px;height:420px;
+      animation-delay:-5s;
+    }
+
+    @keyframes float{
+      from{transform:translateY(0) rotate(0deg)}
+      to{transform:translateY(35px) rotate(15deg)}
+    }
+
+    header{
+      width:100%;padding:25px 7%;
+      display:flex;align-items:center;
+      justify-content:space-between;
+      position:relative;z-index:2;
+    }
+
+    .logo{
+      color:var(--white);text-decoration:none;
+      font-size:27px;font-weight:800;letter-spacing:4px;
+    }
+
+    .logo span{color:var(--light)}
+
+    .header-link{
+      color:var(--muted);font-size:13px;
+      text-decoration:none;transition:.25s;
+    }
+
+    .header-link:hover{color:var(--light)}
+
+    main{
+      flex:1;display:flex;align-items:center;
+      justify-content:center;
+      padding:35px 20px 65px;
+      position:relative;z-index:1;
+    }
+
+    .login-container{
+      width:100%;max-width:440px;
+      animation:appear .7s ease both;
+    }
+
+    @keyframes appear{
+      from{opacity:0;transform:translateY(22px)}
+      to{opacity:1;transform:translateY(0)}
+    }
+
+    .login-card{
+      padding:42px 38px;
+      border:1px solid rgba(179,207,229,.15);
+      border-radius:14px;
+      background:rgba(255,255,255,.045);
+      backdrop-filter:blur(16px);
+      box-shadow:0 20px 65px rgba(0,0,0,.22);
+    }
+
+    .login-heading{text-align:center;margin-bottom:32px}
+
+    .login-icon{
+      width:58px;height:58px;margin:0 auto 20px;
+      display:flex;align-items:center;justify-content:center;
+      border-radius:15px;
+      background:rgba(179,207,229,.10);
+      border:1px solid rgba(179,207,229,.18);
+      color:var(--light);font-size:25px;
+    }
+
+    .eyebrow{
+      color:var(--light);font-size:10px;font-weight:700;
+      letter-spacing:3px;text-transform:uppercase;
+      margin-bottom:12px;
+    }
+
+    h1{color:var(--white);font-size:30px;margin-bottom:11px}
+
+    .subtitle{
+      color:var(--muted);font-size:13px;line-height:1.7;
+    }
+
+    .form-group{margin-bottom:20px}
+
+    label{
+      display:block;color:#d0deea;
+      font-size:12px;font-weight:700;margin-bottom:9px;
+    }
+
+    .input-wrap{position:relative}
+
+    input{
+      width:100%;padding:15px;
+      border-radius:7px;
+      border:1px solid rgba(179,207,229,.19);
+      outline:none;background:rgba(4,13,27,.48);
+      color:var(--white);font-size:14px;
+      font-family:inherit;transition:.25s;
+    }
+
+    input::placeholder{color:#718BA3}
+
+    input:focus{
+      border-color:var(--medium);
+      box-shadow:0 0 0 3px rgba(74,127,167,.13);
+    }
+
+    input:-webkit-autofill,
+    input:-webkit-autofill:hover,
+    input:-webkit-autofill:focus{
+      -webkit-text-fill-color:var(--white);
+      -webkit-box-shadow:0 0 0 1000px #10233c inset;
+      transition:background-color 5000s ease-in-out 0s;
+    }
+
+    .password-input{padding-right:75px}
+
+    .toggle-password{
+      position:absolute;right:13px;top:50%;
+      transform:translateY(-50%);
+      border:none;background:transparent;
+      color:var(--light);font-size:11px;
+      font-weight:700;cursor:pointer;padding:6px;
+    }
+
+    .toggle-password:hover{color:var(--white)}
+
+    .form-options{
+      display:flex;justify-content:flex-end;
+      margin-top:-5px;margin-bottom:24px;
+    }
+
+    .form-options a{
+      color:var(--light);font-size:12px;text-decoration:none;
+    }
+
+    .form-options a:hover{text-decoration:underline}
+
+    .login-btn{
+      width:100%;padding:15px;border:none;
+      border-radius:7px;background:var(--light);
+      color:var(--navy);font-size:14px;
+      font-weight:800;cursor:pointer;transition:.25s;
+      display:flex;align-items:center;
+      justify-content:center;gap:10px;
+    }
+
+    .login-btn:hover:not(:disabled){
+      background:var(--white);
+      transform:translateY(-2px);
+      box-shadow:0 10px 25px rgba(179,207,229,.12);
+    }
+
+    .login-btn:disabled{opacity:.65;cursor:not-allowed}
+
+    .message{
+      display:none;padding:13px 14px;
+      border-radius:7px;margin-bottom:20px;
+      font-size:12px;line-height:1.6;
+      overflow-wrap:anywhere;
+    }
+
+    .message.error{
+      display:block;color:var(--danger);
+      background:rgba(255,100,100,.08);
+      border:1px solid rgba(255,100,100,.2);
+    }
+
+    .message.success{
+      display:block;color:var(--success);
+      background:rgba(100,220,150,.08);
+      border:1px solid rgba(100,220,150,.2);
+    }
+
+    .message.info{
+      display:block;color:var(--light);
+      background:rgba(74,127,167,.10);
+      border:1px solid rgba(179,207,229,.16);
+    }
+
+    .divider{
+      display:flex;align-items:center;gap:13px;
+      margin:27px 0;color:#718BA3;font-size:11px;
+    }
+
+    .divider::before,.divider::after{
+      content:"";flex:1;height:1px;
+      background:rgba(179,207,229,.13);
+    }
+
+    .register-text{
+      text-align:center;color:var(--muted);
+      font-size:13px;line-height:1.8;
+    }
+
+    .register-text a{
+      color:var(--light);font-weight:700;
+      text-decoration:none;
+    }
+
+    .register-text a:hover{text-decoration:underline}
+
+    .security-note{
+      display:flex;align-items:center;
+      justify-content:center;gap:8px;
+      margin-top:25px;color:#718BA3;
+      font-size:11px;text-align:center;
+    }
+
+    .security-note span{color:var(--light)}
+
+    .back-home{
+      display:block;text-align:center;
+      margin-top:24px;color:var(--muted);
+      font-size:12px;text-decoration:none;
+    }
+
+    .back-home:hover{color:var(--light)}
+
+    footer{
+      text-align:center;padding:22px 15px;
+      border-top:1px solid rgba(179,207,229,.09);
+      color:#718BA3;font-size:12px;
+      position:relative;z-index:2;
+    }
+
+    footer span{
+      color:var(--light);font-weight:700;
+      letter-spacing:1px;
+    }
+
+    @media(max-width:480px){
+      header{padding:22px 6%}
+      .logo{font-size:23px}
+      main{padding:25px 16px 45px}
+      .login-card{padding:32px 23px}
+      h1{font-size:27px}
+      .subtitle{font-size:12px}
+    }
+
+    @media(prefers-reduced-motion:reduce){
+      *,*::before,*::after{
+        animation-duration:.01ms!important;
+        animation-iteration-count:1!important;
+        scroll-behavior:auto!important;
+        transition-duration:.01ms!important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <a href="index.html" class="logo" aria-label="ECHOX Home">
+    ECHO<span>X</span>
+  </a>
+  <a href="register.html" class="header-link">Create Account →</a>
+</header>
+
+<main>
+  <div class="login-container">
+
+    <section class="login-card" aria-labelledby="loginTitle">
+
+      <div class="login-heading">
+        <div class="login-icon" aria-hidden="true">↗</div>
+        <div class="eyebrow">Welcome Back</div>
+        <h1 id="loginTitle">Sign In</h1>
+        <p class="subtitle">
+          Access your ECHOX account and manage your projects.
+        </p>
+      </div>
+
+      <div id="message" class="message"
+           role="status" aria-live="polite"></div>
+
+      <form id="loginForm">
+
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            placeholder="Enter your email address"
+            autocomplete="email"
+            maxlength="254"
+            required>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+
+          <div class="input-wrap">
+            <input
+              type="password"
+              id="password"
+              name="password"
+              class="password-input"
+              placeholder="Enter your password"
+              autocomplete="current-password"
+              required>
+
+            <button
+              type="button"
+              class="toggle-password"
+              id="togglePassword"
+              aria-label="Show password">SHOW</button>
+          </div>
+        </div>
+
+        <div class="form-options">
+          <a href="forgot-password.html">Forgot Password?</a>
+        </div>
+
+        <button type="submit" class="login-btn" id="loginBtn">
+          <span id="buttonText">Sign In to ECHOX</span>
+          <span aria-hidden="true">→</span>
+        </button>
+
+      </form>
+
+      <div class="divider">OR</div>
+
+      <p class="register-text">
+        Don't have an account?
+        <a href="register.html">Create Account</a>
+      </p>
+
+      <div class="security-note">
+        <span aria-hidden="true">●</span>
+        Secure email and password authentication
+      </div>
+
+    </section>
+
+    <a href="index.html" class="back-home">
+      ← Back to ECHOX Homepage
+    </a>
+
+  </div>
+</main>
+
+<footer>
+  © <span id="year"></span> <span>ECHOX</span>. All rights reserved.
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+/* ======================================
+   ECHOX SUPABASE CONFIGURATION
+====================================== */
+
+const SUPABASE_URL =
+  "https://qpbwoeomaqhmbuvgfmwu.supabase.co";
+
+const SUPABASE_ANON_KEY =
+  "sb_publishable_oJSarwuE35OUNOOz71FPPg_uc_GcfRg";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY
+);
+
+/* ======================================
+   ELEMENTS
+====================================== */
+
+const loginForm = document.getElementById("loginForm");
+const emailInput = document.getElementById("email");
+const passwordInput = document.getElementById("password");
+const loginBtn = document.getElementById("loginBtn");
+const buttonText = document.getElementById("buttonText");
+const messageBox = document.getElementById("message");
+const togglePassword = document.getElementById("togglePassword");
+
+document.getElementById("year").textContent =
+  new Date().getFullYear();
+
+/* ======================================
+   MESSAGE HANDLING
+====================================== */
+
+function showMessage(message, type) {
+  messageBox.textContent = message;
+  messageBox.className = "message " + type;
+}
+
+function clearMessage() {
+  messageBox.textContent = "";
+  messageBox.className = "message";
+}
+
+/* ======================================
+   PASSWORD VISIBILITY
+====================================== */
+
+togglePassword.addEventListener("click", function () {
+  const show = passwordInput.type === "password";
+
+  passwordInput.type = show ? "text" : "password";
+  togglePassword.textContent = show ? "HIDE" : "SHOW";
+
+  togglePassword.setAttribute(
+    "aria-label",
+    show ? "Hide password" : "Show password"
+  );
+});
+
+/* ======================================
+   LOADING STATE
+====================================== */
+
+function setLoading(loading) {
+  loginBtn.disabled = loading;
+  buttonText.textContent = loading
+    ? "Signing In..."
+    : "Sign In to ECHOX";
+}
+
+/* ======================================
+   REDIRECT TO HOMEPAGE
+====================================== */
+
+function redirectToHomepage() {
+  window.location.replace("index.html");
+}
+
+/* ======================================
+   LOGIN
+====================================== */
+
+loginForm.addEventListener("submit", async function (event) {
+  event.preventDefault();
+
+  clearMessage();
+
+  const email = emailInput.value.trim().toLowerCase();
+  const password = passwordInput.value;
+
+  if (!email || !password) {
+    showMessage(
+      "Please enter your email address and password.",
+      "error"
+    );
+    return;
+  }
+
+  setLoading(true);
+
+  try {
+    const { data, error } =
+      await supabaseClient.auth.signInWithPassword({
+        email,
+        password
+      });
+
+    if (error) {
+      const errorMessage = error.message.toLowerCase();
+
+      if (
+        errorMessage.includes("email not confirmed") ||
+        errorMessage.includes("email_not_confirmed")
+      ) {
+        showMessage(
+          "Your email address has not been verified. Please check your inbox for the ECHOX confirmation email.",
+          "error"
+        );
+      } else if (
+        errorMessage.includes("invalid login credentials")
+      ) {
+        showMessage(
+          "Incorrect email address or password. Please try again.",
+          "error"
+        );
+      } else if (
+        errorMessage.includes("too many requests")
+      ) {
+        showMessage(
+          "Too many login attempts. Please wait and try again.",
+          "error"
+        );
+      } else {
+        showMessage(
+          error.message || "Unable to sign in. Please try again.",
+          "error"
+        );
+      }
+
+      return;
+    }
+
+    if (!data.session || !data.user) {
+      showMessage(
+        "Login could not be completed. Please try again.",
+        "error"
+      );
+      return;
+    }
+
+    if (!data.user.email_confirmed_at) {
+      await supabaseClient.auth.signOut();
+
+      showMessage(
+        "Please verify your email address before signing in.",
+        "error"
+      );
+      return;
+    }
+
+    showMessage(
+      "Login successful! Opening ECHOX homepage...",
+      "success"
+    );
+
+    // IMPORTANT: Customer goes to index.html, NOT profile.html.
+    setLoading(true);
+
+    setTimeout(function () {
+      redirectToHomepage();
+    }, 700);
+
+  } catch (error) {
+    console.error("ECHOX login error:", error);
+
+    showMessage(
+      "A connection error occurred. Please check your internet connection and try again.",
+      "error"
+    );
+
+  } finally {
+    // Keep the button disabled while the successful redirect is pending.
+    if (!messageBox.classList.contains("success")) {
+      setLoading(false);
+    }
+  }
+});
+
+/* ======================================
+   EXISTING SESSION CHECK
+====================================== */
+
+async function checkExistingSession() {
+
+  const params = new URLSearchParams(window.location.search);
+
+  // Do not redirect when Supabase returns an authentication error.
+  if (
+    params.has("error") ||
+    params.has("error_description")
+  ) {
+    showMessage(
+      "There was an authentication issue. Please sign in again or request a new password reset link.",
+      "error"
+    );
+    return;
+  }
+
+  try {
+    const { data, error } =
+      await supabaseClient.auth.getSession();
+
+    if (error) {
+      console.error("Session check error:", error);
+      return;
+    }
+
+    // Existing authenticated customer goes to homepage.
+    if (data.session && data.session.user) {
+      redirectToHomepage();
+    }
+
+  } catch (error) {
+    console.error("Session check failed:", error);
+  }
+}
+
+checkExistingSession();
+
+</script>
+
+</body>
+</html>

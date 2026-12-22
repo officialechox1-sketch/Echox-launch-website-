@@ -1,0 +1,1093 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0A1931">
+  <title>Edit Profile | ECHOX</title>  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">  <style>
+    :root {
+      --navy: #0A1931;
+      --blue: #1A3D63;
+      --medium: #4A7FA7;
+      --light: #B3CFE5;
+      --white: #F6FAFD;
+      --muted: #91A8BC;
+      --border: rgba(179, 207, 229, 0.16);
+      --panel: rgba(10, 25, 49, 0.78);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Inter', sans-serif;
+      color: var(--white);
+      background:
+        radial-gradient(circle at 50% 40%, rgba(74,127,167,0.16), transparent 38%),
+        linear-gradient(145deg, #071326, var(--navy), #102947);
+      visibility: hidden;
+    }
+
+    body.auth-ready {
+      visibility: visible;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .navbar {
+      padding: 21px 7%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo {
+      font-size: 25px;
+      font-weight: 800;
+      letter-spacing: 2px;
+    }
+
+    .logo span {
+      color: var(--light);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 23px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .nav-links a:hover {
+      color: var(--light);
+    }
+
+    main {
+      width: 100%;
+      max-width: 760px;
+      margin: auto;
+      padding: 48px 18px 65px;
+    }
+
+    .heading {
+      margin-bottom: 25px;
+    }
+
+    .eyebrow {
+      color: var(--light);
+      font-size: 11px;
+      letter-spacing: 3px;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: clamp(28px, 5vw, 37px);
+      margin-bottom: 10px;
+    }
+
+    .heading p {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 30px;
+      backdrop-filter: blur(18px);
+      box-shadow: 0 20px 65px rgba(0,0,0,0.22);
+    }
+
+    .photo-section {
+      display: flex;
+      align-items: center;
+      gap: 19px;
+      padding-bottom: 25px;
+      margin-bottom: 25px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .avatar {
+      width: 86px;
+      height: 86px;
+      border-radius: 50%;
+      border: 2px solid var(--medium);
+      background: var(--blue);
+      object-fit: cover;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--light);
+      font-size: 28px;
+      font-weight: 800;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .photo-info h3 {
+      font-size: 14px;
+      margin-bottom: 7px;
+    }
+
+    .photo-info p {
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.6;
+      margin-bottom: 12px;
+    }
+
+    .photo-actions {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+
+    .file-label,
+    .remove-photo-btn {
+      display: inline-block;
+      padding: 9px 13px;
+      border-radius: 7px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .file-label {
+      background: rgba(74,127,167,0.2);
+      border: 1px solid rgba(179,207,229,0.2);
+      color: var(--light);
+    }
+
+    .file-label:hover {
+      background: rgba(74,127,167,0.35);
+    }
+
+    .remove-photo-btn {
+      display: none;
+      background: transparent;
+      border: 1px solid rgba(255,150,150,0.3);
+      color: #FFC1C1;
+    }
+
+    .remove-photo-btn:hover {
+      background: rgba(180,50,50,0.12);
+    }
+
+    .remove-photo-btn.visible {
+      display: inline-block;
+    }
+
+    #avatarFile {
+      display: none;
+    }
+
+    .preview-status {
+      display: none;
+      margin-top: 9px;
+      color: #BDEBD0;
+      font-size: 10px;
+    }
+
+    .preview-status.visible {
+      display: block;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 19px;
+    }
+
+    .form-group {
+      min-width: 0;
+    }
+
+    .full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      display: block;
+      color: var(--light);
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 9px;
+    }
+
+    input, select {
+      width: 100%;
+      height: 47px;
+      padding: 0 13px;
+      border: 1px solid rgba(179,207,229,0.2);
+      border-radius: 8px;
+      outline: none;
+      background: rgba(4,15,32,0.65);
+      color: var(--white);
+      font-family: inherit;
+      font-size: 13px;
+      transition: 0.2s;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--medium);
+      box-shadow: 0 0 0 3px rgba(74,127,167,0.12);
+    }
+
+    input:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    input::placeholder {
+      color: #71869B;
+    }
+
+    select {
+      color-scheme: dark;
+      cursor: pointer;
+    }
+
+    .phone-row {
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      gap: 9px;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.7;
+      margin-top: 8px;
+    }
+
+    .optional {
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 400;
+      margin-left: 5px;
+    }
+
+    .message {
+      display: none;
+      padding: 13px 14px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      font-size: 12px;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .message.success {
+      display: block;
+      color: #BDEBD0;
+      background: rgba(45,145,94,0.13);
+      border: 1px solid rgba(80,190,130,0.25);
+    }
+
+    .message.error {
+      display: block;
+      color: #FFC1C1;
+      background: rgba(180,50,50,0.12);
+      border: 1px solid rgba(220,90,90,0.25);
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 28px;
+    }
+
+    .btn {
+      min-height: 46px;
+      padding: 0 22px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.25s;
+    }
+
+    .save-btn {
+      flex: 1;
+      color: white;
+      background: linear-gradient(110deg, var(--medium), var(--blue));
+      border: none;
+    }
+
+    .save-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 22px rgba(74,127,167,0.22);
+    }
+
+    .save-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .cancel-btn {
+      color: var(--light);
+      background: transparent;
+      border: 1px solid var(--border);
+    }
+
+    .cancel-btn:hover {
+      background: rgba(179,207,229,0.08);
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 21px;
+      text-align: center;
+      color: #71869B;
+      font-size: 11px;
+    }
+
+    @media(max-width: 600px) {
+      .navbar {
+        padding: 18px 5%;
+      }
+
+      .nav-links {
+        gap: 13px;
+        font-size: 11px;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .full {
+        grid-column: auto;
+      }
+
+      .card {
+        padding: 22px 17px;
+      }
+
+      .actions {
+        flex-direction: column;
+      }
+
+      .btn {
+        width: 100%;
+      }
+    }
+
+    @media(max-width: 370px) {
+      .photo-section {
+        align-items: flex-start;
+        gap: 12px;
+      }
+
+      .avatar {
+        width: 70px;
+        height: 70px;
+      }
+
+      .phone-row {
+        grid-template-columns: 90px 1fr;
+      }
+    }
+  </style></head><body>  <header class="navbar">
+    <a href="index.html" class="logo">ECHO<span>X</span></a><nav class="nav-links">
+  <a href="profile.html">My Profile</a>
+  <a href="index.html">Home</a>
+</nav>
+
+  </header>  <main><div class="heading">
+  <div class="eyebrow">Account Settings</div>
+  <h1>Edit Your Profile</h1>
+  <p>Update your personal information and keep your ECHOX account details current.</p>
+</div>
+
+<section class="card">
+
+  <div id="formMessage" class="message" role="status" aria-live="polite"></div>
+
+  <div class="photo-section">
+    <div class="avatar" id="avatarPreview">E</div>
+
+    <div class="photo-info">
+      <h3>Profile Photo</h3>
+      <p>Choose a JPG, PNG or WebP image. Maximum size: 2 MB.</p>
+
+      <div class="photo-actions">
+        <label for="avatarFile" class="file-label">Choose Photo</label>
+        <button type="button" id="removePhotoBtn" class="remove-photo-btn">
+          Remove Selected
+        </button>
+      </div>
+
+      <input type="file" id="avatarFile" accept="image/jpeg,image/png,image/webp">
+
+      <div id="previewStatus" class="preview-status">
+        New photo preview — press Save Changes to apply.
+      </div>
+    </div>
+  </div>
+
+  <form id="profileForm">
+
+    <div class="form-grid">
+
+      <div class="form-group full">
+        <label for="fullName">Full Name</label>
+        <input
+          type="text"
+          id="fullName"
+          maxlength="100"
+          autocomplete="name"
+          placeholder="Enter your full name"
+          required
+        >
+      </div>
+
+      <div class="form-group full">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" disabled>
+        <p class="hint">Your registered email address cannot be changed here.</p>
+      </div>
+
+      <div class="form-group full">
+        <label for="phone">
+          Mobile Number
+          <span class="optional">(Optional)</span>
+        </label>
+
+        <div class="phone-row">
+          <select id="countryCode">
+            <option value="+91">+91</option>
+            <option value="+1">+1</option>
+            <option value="+44">+44</option>
+            <option value="+971">+971</option>
+            <option value="+966">+966</option>
+            <option value="+65">+65</option>
+            <option value="+61">+61</option>
+            <option value="+94">+94</option>
+            <option value="+977">+977</option>
+          </select>
+
+          <input
+            type="tel"
+            id="phone"
+            maxlength="15"
+            inputmode="numeric"
+            placeholder="Add your mobile number later"
+            autocomplete="tel-national"
+          >
+        </div>
+
+        <p class="hint">
+          You can leave this empty and add your mobile number anytime later.
+          If you already have a saved number, leaving this field empty keeps it unchanged.
+        </p>
+      </div>
+
+      <div class="form-group full">
+        <label for="category">Account Category</label>
+
+        <select id="category" required>
+          <option value="Student">Student</option>
+          <option value="Teacher">Teacher</option>
+          <option value="Developer">Developer</option>
+          <option value="Business Owner">Business Owner</option>
+          <option value="Freelancer">Freelancer</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+
+    </div>
+
+    <div class="actions">
+      <button type="submit" class="btn save-btn" id="saveBtn">
+        SAVE CHANGES
+      </button>
+
+      <a href="profile.html" class="btn cancel-btn">
+        CANCEL
+      </a>
+    </div>
+
+  </form>
+</section>
+
+  </main>  <footer>
+    © <span id="year"></span> ECHOX. All rights reserved.
+  </footer>  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>  <script>
+    const SUPABASE_URL = "https://qpbwoeomaqhmbuvgfmwu.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_oJSarwuE35OUNOOz71FPPg_uc_GcfRg";
+
+    const supabaseClient = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_ANON_KEY
+    );
+
+    const form = document.getElementById("profileForm");
+    const saveBtn = document.getElementById("saveBtn");
+    const messageBox = document.getElementById("formMessage");
+    const avatarPreview = document.getElementById("avatarPreview");
+    const avatarFile = document.getElementById("avatarFile");
+    const removePhotoBtn = document.getElementById("removePhotoBtn");
+    const previewStatus = document.getElementById("previewStatus");
+
+    const allowedCategories = [
+      "Student",
+      "Teacher",
+      "Developer",
+      "Business Owner",
+      "Freelancer",
+      "Other"
+    ];
+
+    let currentUser = null;
+    let currentAvatarUrl = null;
+    let selectedAvatarFile = null;
+    let previewObjectUrl = null;
+    let redirecting = false;
+    let saving = false;
+
+    document.getElementById("year").textContent =
+      new Date().getFullYear();
+
+    function redirectToLogin() {
+      if (redirecting) return;
+      redirecting = true;
+      window.location.replace("login.html");
+    }
+
+    function showMessage(message, type) {
+      messageBox.textContent = message;
+      messageBox.className = "message " + type;
+
+      messageBox.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest"
+      });
+    }
+
+    function clearMessage() {
+      messageBox.textContent = "";
+      messageBox.className = "message";
+    }
+
+    function revokePreviewUrl() {
+      if (previewObjectUrl) {
+        URL.revokeObjectURL(previewObjectUrl);
+        previewObjectUrl = null;
+      }
+    }
+
+    function showAvatar(url, name) {
+      const fallback = (name || "E").trim().charAt(0).toUpperCase() || "E";
+      avatarPreview.replaceChildren();
+
+      if (!url) {
+        avatarPreview.textContent = fallback;
+        return;
+      }
+
+      // Local preview URLs are generated by this page.
+      if (url.startsWith("blob:")) {
+        const image = document.createElement("img");
+        image.src = url;
+        image.alt = "Selected profile photo";
+        image.onerror = () => {
+          avatarPreview.replaceChildren();
+          avatarPreview.textContent = fallback;
+        };
+        avatarPreview.appendChild(image);
+        return;
+      }
+
+      try {
+        const parsedUrl = new URL(url);
+
+        if (!["https:", "http:"].includes(parsedUrl.protocol)) {
+          avatarPreview.textContent = fallback;
+          return;
+        }
+
+        const image = document.createElement("img");
+        image.src = parsedUrl.href;
+        image.alt = "Profile photo";
+
+        image.onerror = () => {
+          avatarPreview.replaceChildren();
+          avatarPreview.textContent = fallback;
+        };
+
+        avatarPreview.appendChild(image);
+      } catch {
+        avatarPreview.textContent = fallback;
+      }
+    }
+
+    function resetSelectedPhoto() {
+      selectedAvatarFile = null;
+      avatarFile.value = "";
+      revokePreviewUrl();
+
+      showAvatar(
+        currentAvatarUrl,
+        document.getElementById("fullName").value
+      );
+
+      removePhotoBtn.classList.remove("visible");
+      previewStatus.classList.remove("visible");
+    }
+
+    function setFormDisabled(disabled) {
+      form.querySelectorAll("input, select, button").forEach(element => {
+        element.disabled = disabled;
+      });
+
+      avatarFile.disabled = disabled;
+      removePhotoBtn.disabled = disabled;
+    }
+
+    async function verifyCurrentUser() {
+      const {
+        data: authData,
+        error: authError
+      } = await supabaseClient.auth.getUser();
+
+      if (authError || !authData.user) {
+        redirectToLogin();
+        return null;
+      }
+
+      if (
+        currentUser &&
+        authData.user.id !== currentUser.id
+      ) {
+        redirectToLogin();
+        return null;
+      }
+
+      return authData.user;
+    }
+
+    async function initializePage() {
+      setFormDisabled(true);
+
+      try {
+        const user = await verifyCurrentUser();
+
+        if (!user) return;
+
+        currentUser = user;
+
+        const {
+          data: profile,
+          error
+        } = await supabaseClient
+          .from("profiles")
+          .select(`
+            full_name,
+            phone,
+            country_code,
+            user_category,
+            avatar_url,
+            account_status
+          `)
+          .eq("id", currentUser.id)
+          .maybeSingle();
+
+        if (error) throw error;
+
+        if (!profile) {
+          showMessage(
+            "Your profile record could not be found. Please contact ECHOX support.",
+            "error"
+          );
+          return;
+        }
+
+        const status = (profile.account_status || "Active").toLowerCase();
+
+        if (status !== "active") {
+          await supabaseClient.auth.signOut();
+
+          showMessage(
+            "Your account is not active. Please contact ECHOX support.",
+            "error"
+          );
+
+          setTimeout(redirectToLogin, 2500);
+          return;
+        }
+
+        const verifiedUser = await verifyCurrentUser();
+
+        if (!verifiedUser) return;
+
+        document.getElementById("fullName").value =
+          profile.full_name || "";
+
+        document.getElementById("email").value =
+          currentUser.email || "";
+
+        document.getElementById("phone").value =
+          profile.phone || "";
+
+        const countryCode = profile.country_code || "+91";
+        const countrySelect = document.getElementById("countryCode");
+
+        if (
+          Array.from(countrySelect.options).some(
+            option => option.value === countryCode
+          )
+        ) {
+          countrySelect.value = countryCode;
+        } else {
+          countrySelect.value = "+91";
+        }
+
+        const savedCategory = profile.user_category || "Other";
+
+        document.getElementById("category").value =
+          allowedCategories.includes(savedCategory)
+            ? savedCategory
+            : "Other";
+
+        currentAvatarUrl = profile.avatar_url || null;
+
+        showAvatar(currentAvatarUrl, profile.full_name);
+
+        setFormDisabled(false);
+
+      } catch (error) {
+        console.error("Profile loading error:", error);
+
+        showMessage(
+          "Unable to load your profile. Please refresh and try again.",
+          "error"
+        );
+      }
+    }
+
+    // Watch for authentication changes.
+    supabaseClient.auth.onAuthStateChange((event, session) => {
+      if (
+        event === "SIGNED_OUT" ||
+        !session ||
+        (
+          currentUser &&
+          session.user.id !== currentUser.id
+        )
+      ) {
+        redirectToLogin();
+      }
+    });
+
+    // Instant local image preview. Nothing is uploaded here.
+    avatarFile.addEventListener("change", () => {
+      clearMessage();
+
+      const file = avatarFile.files && avatarFile.files[0];
+
+      if (!file) return;
+
+      const allowedTypes = [
+        "image/jpeg",
+        "image/png",
+        "image/webp"
+      ];
+
+      if (!allowedTypes.includes(file.type)) {
+        showMessage(
+          "Please select a JPG, PNG or WebP image.",
+          "error"
+        );
+
+        avatarFile.value = "";
+        selectedAvatarFile = null;
+        revokePreviewUrl();
+
+        showAvatar(
+          currentAvatarUrl,
+          document.getElementById("fullName").value
+        );
+
+        removePhotoBtn.classList.remove("visible");
+        previewStatus.classList.remove("visible");
+        return;
+      }
+
+      if (file.size > 2 * 1024 * 1024) {
+        showMessage(
+          "Profile photo must be smaller than 2 MB.",
+          "error"
+        );
+
+        avatarFile.value = "";
+        selectedAvatarFile = null;
+        revokePreviewUrl();
+
+        showAvatar(
+          currentAvatarUrl,
+          document.getElementById("fullName").value
+        );
+
+        removePhotoBtn.classList.remove("visible");
+        previewStatus.classList.remove("visible");
+        return;
+      }
+
+      // Keep the new file in memory until Save Changes is pressed.
+      selectedAvatarFile = file;
+
+      // Release the previous temporary preview before creating another.
+      revokePreviewUrl();
+
+      previewObjectUrl = URL.createObjectURL(file);
+
+      // Immediately update the visible avatar.
+      showAvatar(
+        previewObjectUrl,
+        document.getElementById("fullName").value
+      );
+
+      removePhotoBtn.classList.add("visible");
+      previewStatus.classList.add("visible");
+    });
+
+    // Discard the selected image and restore the saved avatar.
+    removePhotoBtn.addEventListener("click", () => {
+      if (saving) return;
+
+      resetSelectedPhoto();
+      clearMessage();
+    });
+
+    // Keep the fallback initial updated if the name changes.
+    document.getElementById("fullName").addEventListener("input", () => {
+      if (!selectedAvatarFile) {
+        showAvatar(
+          currentAvatarUrl,
+          document.getElementById("fullName").value
+        );
+      }
+    });
+
+    // Save profile information.
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      if (saving || redirecting) return;
+
+      clearMessage();
+
+      const verifiedUser = await verifyCurrentUser();
+
+      if (!verifiedUser) return;
+
+      const fullName =
+        document.getElementById("fullName").value.trim();
+
+      const phone =
+        document.getElementById("phone").value.trim();
+
+      const countryCode =
+        document.getElementById("countryCode").value;
+
+      const category =
+        document.getElementById("category").value;
+
+      if (!fullName) {
+        showMessage("Please enter your full name.", "error");
+        return;
+      }
+
+      if (fullName.length > 100) {
+        showMessage("Your name must be 100 characters or fewer.", "error");
+        return;
+      }
+
+      if (phone && !/^[0-9]{7,15}$/.test(phone)) {
+        showMessage(
+          "Enter a valid mobile number using 7 to 15 digits, or leave it empty.",
+          "error"
+        );
+        return;
+      }
+
+      if (!allowedCategories.includes(category)) {
+        showMessage("Please select a valid account category.", "error");
+        return;
+      }
+
+      saving = true;
+      saveBtn.disabled = true;
+      saveBtn.textContent = "SAVING...";
+
+      try {
+        const saveUser = await verifyCurrentUser();
+
+        if (!saveUser) return;
+
+        let avatarUrl = currentAvatarUrl;
+
+        // Upload the selected image only after Save Changes is pressed.
+        if (selectedAvatarFile) {
+          const extension = selectedAvatarFile.type === "image/jpeg"
+            ? "jpg"
+            : selectedAvatarFile.type === "image/png"
+              ? "png"
+              : "webp";
+
+          const filePath =
+            currentUser.id + "/avatar-" +
+            Date.now() + "." + extension;
+
+          const { error: uploadError } = await supabaseClient.storage
+            .from("avatars")
+            .upload(filePath, selectedAvatarFile, {
+              contentType: selectedAvatarFile.type,
+              upsert: false
+            });
+
+          if (uploadError) throw uploadError;
+
+          const { data: publicData } = supabaseClient.storage
+            .from("avatars")
+            .getPublicUrl(filePath);
+
+          avatarUrl = publicData.publicUrl;
+        }
+
+        const updateData = {
+          full_name: fullName,
+          user_category: category
+        };
+
+        // Preserve the existing number when the phone field is empty.
+        if (phone) {
+          updateData.phone = phone;
+          updateData.country_code = countryCode;
+        }
+
+        if (selectedAvatarFile) {
+          updateData.avatar_url = avatarUrl;
+        }
+
+        const {
+          data: updatedRows,
+          error: updateError
+        } = await supabaseClient
+          .from("profiles")
+          .update(updateData)
+          .eq("id", currentUser.id)
+          .select("id");
+
+        if (updateError) {
+          if (
+            updateError.code === "23505" ||
+            updateError.message.toLowerCase().includes("profiles_phone_key")
+          ) {
+            throw new Error(
+              "This mobile number is already registered to another ECHOX account. Please use a different number."
+            );
+          }
+
+          throw updateError;
+        }
+
+        if (!updatedRows || updatedRows.length === 0) {
+          throw new Error(
+            "No profile was updated. Please check your account permissions."
+          );
+        }
+
+        // The new avatar is now saved successfully.
+        currentAvatarUrl = avatarUrl;
+        selectedAvatarFile = null;
+        avatarFile.value = "";
+
+        revokePreviewUrl();
+
+        removePhotoBtn.classList.remove("visible");
+        previewStatus.classList.remove("visible");
+
+        showAvatar(currentAvatarUrl, fullName);
+
+        showMessage(
+          "Your profile has been updated successfully.",
+          "success"
+        );
+
+      } catch (error) {
+        console.error("Profile update error:", error);
+
+        showMessage(
+          error.message || "Unable to update your profile. Please try again.",
+          "error"
+        );
+
+      } finally {
+        saving = false;
+
+        if (!redirecting) {
+          saveBtn.disabled = false;
+          saveBtn.textContent = "SAVE CHANGES";
+        }
+      }
+    });
+
+    // Authenticate before revealing the page.
+    (async function startPage() {
+      try {
+        const {
+          data: { session },
+          error
+        } = await supabaseClient.auth.getSession();
+
+        if (error || !session) {
+          redirectToLogin();
+          return;
+        }
+
+        await initializePage();
+
+        if (!redirecting) {
+          document.body.classList.add("auth-ready");
+        }
+
+      } catch (error) {
+        console.error("Authentication error:", error);
+        redirectToLogin();
+      }
+    })();
+
+    window.addEventListener("beforeunload", () => {
+      revokePreviewUrl();
+    });
+  </script></body>
+</html>

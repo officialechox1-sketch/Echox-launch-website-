@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0A1931">
+<title>ECHOX | Digital Experiences That Matter</title>
+<meta name="description" content="ECHOX creates professional websites and digital experiences.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root{
+ --navy:#0A1931;--blue:#1A3D63;--medium:#4A7FA7;
+ --light:#B3CFE5;--white:#F6FAFD;--muted:#91A8BC;
+ --border:rgba(179,207,229,.15);--glass:rgba(255,255,255,.045);
+ --font:'DM Sans',sans-serif;--heading:'Manrope',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{
+ min-height:100vh;
+ background:
+ radial-gradient(circle at 75% 18%,rgba(74,127,167,.13),transparent 27%),
+ radial-gradient(circle at 10% 65%,rgba(26,61,99,.2),transparent 30%),
+ linear-gradient(145deg,#071326,var(--navy),#102947);
+ color:var(--white);font-family:var(--font);overflow-x:hidden;
+
+ /* Keep homepage hidden until authentication is confirmed */
+ visibility:hidden;
+}
+body.authenticated{visibility:visible}
+a{text-decoration:none;color:inherit}
+button{font:inherit;cursor:pointer}
+.container{width:min(1160px,90%);margin:auto}
+section{position:relative}
+.section-padding{padding:100px 0}
+
+/* HEADER */
+
+.navbar{
+ position:sticky;top:0;z-index:1000;min-height:78px;padding:0 5%;
+ display:flex;align-items:center;justify-content:space-between;
+ background:rgba(7,19,38,.96);border-bottom:1px solid var(--border);
+ backdrop-filter:blur(20px);
+}
+.logo{font-family:var(--heading);font-size:27px;font-weight:800;letter-spacing:3px;white-space:nowrap}
+.logo span{color:var(--medium)}
+.header-right{display:flex;align-items:center;gap:13px}
+.header-actions{display:flex;align-items:center;gap:9px}
+.header-icon{
+ min-width:40px;height:40px;padding:0 9px;
+ display:flex;align-items:center;justify-content:center;gap:7px;
+ position:relative;border:1px solid rgba(179,207,229,.22);
+ background:rgba(74,127,167,.1);color:var(--light);
+ border-radius:9px;font-size:18px;transition:.2s;
+}
+.header-icon:hover{background:rgba(74,127,167,.25)}
+.support-button{font-size:12px;font-weight:700;padding:0 12px}
+.bell-icon{font-size:20px;line-height:1}
+.header-icon .badge{
+ position:absolute;right:-5px;top:-6px;min-width:17px;height:17px;
+ padding:0 4px;display:flex;align-items:center;justify-content:center;
+ border-radius:20px;background:#d65b66;color:white;font-size:9px;font-weight:700;
+}
+.header-icon .badge[hidden]{display:none}
+.profile-wrap{position:relative}
+.profile-button{padding:0;overflow:hidden;width:40px;height:40px;border-radius:50%;background:var(--blue)}
+.profile-photo{
+ width:100%;height:100%;object-fit:cover;display:block;
+ border-radius:50%;
+}
+.profile-initials{
+ width:100%;height:100%;display:flex;align-items:center;
+ justify-content:center;color:white;font-weight:800;font-size:14px;
+}
+.menu-btn{
+ width:40px;height:40px;border:0;background:none;color:white;
+ font-size:27px;display:flex;align-items:center;justify-content:center;
+}
+.nav-links{display:flex;align-items:center;gap:22px}
+.nav-links>a{color:var(--muted);font-size:13px;transition:.2s}
+.nav-links>a:hover{color:white}
+.login-link{padding:10px 15px;border:1px solid rgba(179,207,229,.28);border-radius:7px;color:var(--light)!important}
+.nav-cta{padding:11px 16px;background:var(--medium);border-radius:7px;color:white!important;font-weight:700}
+
+/* PROFILE DROPDOWN */
+
+.profile-dropdown{
+ display:none;position:absolute;right:0;top:calc(100% + 13px);
+ width:245px;padding:10px;background:#102947;
+ border:1px solid var(--border);border-radius:12px;
+ box-shadow:0 20px 55px rgba(0,0,0,.4);z-index:1200;
+}
+.profile-dropdown.show{display:block}
+.profile-info{
+ display:flex;align-items:center;gap:11px;padding:12px;
+ border-bottom:1px solid var(--border);margin-bottom:7px;
+}
+.dropdown-avatar{width:38px;height:38px;flex-shrink:0;border-radius:50%;overflow:hidden;background:var(--medium)}
+.dropdown-avatar img{width:100%;height:100%;object-fit:cover}
+.dropdown-avatar span{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-weight:800}
+.profile-info-text{min-width:0}
+.profile-info strong{display:block;font-size:12px;margin-bottom:5px;overflow-wrap:anywhere}
+.profile-info small{font-size:10px;color:var(--muted);overflow-wrap:anywhere}
+.profile-link{
+ display:flex;width:100%;align-items:center;gap:11px;padding:12px;
+ border:0;border-radius:7px;background:transparent;
+ color:var(--light);text-align:left;font-size:12px;
+}
+.profile-link:hover{background:rgba(74,127,167,.16)}
+.profile-link.logout{color:#f1a6a6}
+.profile-divider{height:1px;background:var(--border);margin:6px 0}
+
+/* BUTTONS */
+
+.btn{display:inline-flex;justify-content:center;align-items:center;gap:10px;padding:14px 22px;border-radius:7px;font-size:13px;font-weight:700;transition:.25s}
+.btn-primary{background:var(--medium);color:white;border:1px solid var(--medium)}
+.btn-primary:hover{background:#5a8db5;transform:translateY(-2px)}
+.btn-outline{border:1px solid rgba(179,207,229,.3);color:var(--light);background:rgba(255,255,255,.025)}
+.btn-outline:hover{background:rgba(74,127,167,.15)}
+
+/* HERO */
+
+.hero{min-height:680px;display:flex;align-items:center;padding:85px 0 100px;overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:1.08fr .92fr;align-items:center;gap:55px}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;padding:9px 14px;border:1px solid var(--border);border-radius:30px;background:rgba(74,127,167,.1);color:var(--light);font-size:10px;font-weight:700;letter-spacing:1.8px;margin-bottom:27px}
+.eyebrow-dot{width:7px;height:7px;border-radius:50%;background:#7cc5a0;box-shadow:0 0 12px #7cc5a0}
+.hero h1{font-family:var(--heading);font-size:clamp(43px,5.5vw,69px);line-height:1.12;letter-spacing:-3px;font-weight:800;margin-bottom:24px}
+.hero h1 span{color:var(--light)}
+.hero-description{max-width:520px;color:var(--muted);font-size:15px;line-height:1.95;margin-bottom:32px}
+.hero-actions{display:flex;flex-wrap:wrap;gap:13px}
+.hero-note{margin-top:43px;display:flex;align-items:center;gap:12px;color:var(--muted);font-size:11px}
+.hero-note-line{width:35px;height:1px;background:var(--medium)}
+.hero-visual{min-height:440px;position:relative;display:flex;align-items:center;justify-content:center}
+.visual-glow{position:absolute;width:340px;height:340px;border-radius:50%;background:rgba(74,127,167,.16);filter:blur(65px)}
+.visual-frame{width:100%;max-width:430px;min-height:370px;padding:25px;border-radius:20px;border:1px solid rgba(179,207,229,.2);background:linear-gradient(145deg,rgba(255,255,255,.1),rgba(255,255,255,.025));backdrop-filter:blur(15px);position:relative;z-index:1;transform:rotate(2deg);box-shadow:0 30px 90px rgba(0,0,0,.25)}
+.visual-top{display:flex;align-items:center;justify-content:space-between;padding-bottom:20px;border-bottom:1px solid var(--border)}
+.visual-brand{font-family:var(--heading);font-size:15px;font-weight:800;letter-spacing:2px}
+.visual-brand span{color:var(--medium)}
+.visual-status{font-size:9px;color:#9bd8b5;letter-spacing:1px}
+.visual-center{padding:43px 10px 35px;text-align:center}
+.visual-symbol{width:115px;height:115px;margin:0 auto 25px;display:flex;align-items:center;justify-content:center;border-radius:28px;border:1px solid rgba(179,207,229,.3);background:linear-gradient(145deg,#1A3D63,#0A1931);font-family:var(--heading);font-size:45px;font-weight:800;color:var(--light);transform:rotate(-7deg)}
+.visual-center h3{font-family:var(--heading);font-size:22px;margin-bottom:9px}
+.visual-center p{color:var(--muted);font-size:11px}
+.visual-bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.visual-stat{padding:13px 7px;text-align:center;border-radius:9px;border:1px solid var(--border);background:rgba(255,255,255,.035)}
+.visual-stat strong{display:block;font-size:15px;color:var(--light);margin-bottom:5px}
+.visual-stat span{color:var(--muted);font-size:9px}
+.floating-label{position:absolute;z-index:2;padding:12px 15px;border:1px solid var(--border);border-radius:9px;background:#102947;box-shadow:0 12px 35px rgba(0,0,0,.2);color:var(--light);font-size:11px;font-weight:600}
+.float-one{top:35px;right:-5px}
+.float-two{bottom:30px;left:-25px}
+
+/* HEADINGS */
+
+.section-tag{color:var(--light);font-size:10px;font-weight:700;letter-spacing:2px;margin-bottom:15px}
+.section-title{font-family:var(--heading);font-size:clamp(29px,4vw,42px);line-height:1.25;letter-spacing:-1.5px;margin-bottom:17px}
+.section-description{color:var(--muted);font-size:14px;line-height:1.9;max-width:620px}
+.center-heading{text-align:center;margin-bottom:50px}
+.center-heading .section-description{margin:auto}
+
+/* ABOUT */
+
+.about-section{border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:rgba(255,255,255,.018)}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:70px}
+.about-visual{min-height:370px;padding:30px;border:1px solid var(--border);border-radius:17px;background:radial-gradient(circle at 50% 40%,rgba(74,127,167,.23),transparent 50%),rgba(255,255,255,.035);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.about-big-text{font-family:var(--heading);font-size:clamp(75px,12vw,130px);font-weight:800;letter-spacing:-10px;color:rgba(179,207,229,.13)}
+.about-center{position:absolute;text-align:center}
+.about-center strong{display:block;font-size:31px;letter-spacing:5px}
+.about-center span{display:block;margin-top:8px;font-size:10px;color:var(--light);letter-spacing:3px}
+.about-content .section-description{margin-bottom:13px}
+.about-points{display:grid;gap:13px;margin-top:25px}
+.about-point{display:flex;align-items:center;gap:12px;color:var(--light);font-size:13px}
+.point-check{width:23px;height:23px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(74,127,167,.2);color:var(--light)}
+
+/* SERVICES */
+
+.services-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.service-card{padding:27px;border:1px solid var(--border);border-radius:13px;background:var(--glass);transition:.25s}
+.service-card:hover{transform:translateY(-5px);border-color:rgba(179,207,229,.35);background:rgba(255,255,255,.065)}
+.service-icon{width:46px;height:46px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:rgba(74,127,167,.17);border:1px solid var(--border);font-size:20px;margin-bottom:22px}
+.service-card h3{font-family:var(--heading);font-size:17px;margin-bottom:12px}
+.service-card p{color:var(--muted);font-size:12px;line-height:1.9}
+
+/* FEATURED */
+
+.featured-section{border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:rgba(255,255,255,.018)}
+.featured-card{display:grid;grid-template-columns:1fr 1fr;overflow:hidden;border:1px solid var(--border);border-radius:16px;background:var(--glass);min-height:320px}
+.featured-image{min-height:320px;background:linear-gradient(140deg,#102947,#1A3D63);display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+.featured-image img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover}
+.featured-placeholder{font-family:var(--heading);font-size:70px;letter-spacing:-5px;color:rgba(179,207,229,.5)}
+.featured-info{padding:38px;display:flex;flex-direction:column;justify-content:center}
+.featured-label{color:var(--light);font-size:10px;letter-spacing:2px;text-transform:uppercase;margin-bottom:17px}
+.featured-info h3{font-family:var(--heading);font-size:27px;margin-bottom:15px}
+.featured-info p{color:var(--muted);font-size:13px;line-height:1.9;margin-bottom:25px}
+.featured-info .btn{align-self:flex-start}
+.featured-empty{padding:45px 20px;text-align:center;border:1px solid var(--border);border-radius:14px;background:var(--glass);color:var(--muted);font-size:13px;line-height:1.8}
+.featured-empty h3{color:var(--white);margin-bottom:9px}
+
+/* WHY ECHOX */
+
+.why-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.why-card{padding:25px;border-left:2px solid var(--medium);background:linear-gradient(90deg,rgba(74,127,167,.09),transparent)}
+.why-card h3{font-size:16px;margin-bottom:11px}
+.why-card p{font-size:12px;color:var(--muted);line-height:1.9}
+
+/* SUPPORT AND CTA */
+
+.support-section{border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:rgba(255,255,255,.018)}
+.support-card{display:grid;grid-template-columns:1fr auto;align-items:center;gap:30px;padding:35px;border:1px solid var(--border);border-radius:15px;background:linear-gradient(135deg,rgba(26,61,99,.5),rgba(255,255,255,.025))}
+.support-card h2{font-family:var(--heading);font-size:26px;margin-bottom:12px}
+.support-card p{color:var(--muted);font-size:13px;line-height:1.8;max-width:570px}
+.support-actions{display:flex;flex-wrap:wrap;gap:10px}
+.cta-section{padding:75px 0}
+.cta-box{padding:55px 30px;text-align:center;border-radius:17px;border:1px solid rgba(179,207,229,.2);background:radial-gradient(circle at 50% 0%,rgba(74,127,167,.2),transparent 60%),linear-gradient(135deg,rgba(26,61,99,.65),rgba(10,25,49,.75))}
+.cta-box h2{font-family:var(--heading);font-size:clamp(28px,4vw,39px);margin-bottom:15px}
+.cta-box p{max-width:550px;margin:0 auto 25px;color:var(--muted);font-size:13px;line-height:1.9}
+
+/* FOOTER */
+
+.footer{border-top:1px solid var(--border);background:rgba(4,13,28,.5);padding:65px 0 25px}
+.footer-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr 1.2fr;gap:35px;padding-bottom:45px}
+.footer-brand .logo{display:inline-block;margin-bottom:16px}
+.footer-brand p{max-width:260px;color:var(--muted);font-size:12px;line-height:1.9}
+.footer-column h4{font-size:13px;margin-bottom:19px}
+.footer-column a,.footer-column p{display:block;color:var(--muted);font-size:12px;margin-bottom:13px;line-height:1.7;overflow-wrap:anywhere}
+.footer-column a:hover{color:var(--light)}
+.footer-bottom{border-top:1px solid var(--border);padding-top:22px;display:flex;justify-content:space-between;align-items:center;gap:15px;color:var(--muted);font-size:11px}
+.footer-bottom a{color:var(--light)}
+
+/* RESPONSIVE */
+
+@media(min-width:761px){.menu-btn{display:none}}
+@media(max-width:950px){.hero-grid{gap:25px}.services-grid,.why-grid{grid-template-columns:repeat(2,1fr)}.footer-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){
+ .navbar{min-height:70px;padding:0 4%}
+ .logo{font-size:25px}
+ .header-right{gap:7px}
+ .header-actions{gap:6px}
+ .header-icon{height:37px}
+ .support-button{padding:0 9px;font-size:11px}
+ .menu-btn{width:32px;font-size:25px}
+ .nav-links{display:none;position:absolute;top:69px;left:0;right:0;padding:22px 6%;background:#0A1931;border-bottom:1px solid var(--border);flex-direction:column;align-items:stretch;gap:17px}
+ .nav-links.show{display:flex}
+ .nav-links>a{font-size:14px}
+ .profile-dropdown{position:fixed;top:67px;right:12px}
+ .hero{padding:65px 0}
+ .hero-grid{grid-template-columns:1fr}
+ .hero-visual{min-height:360px;margin-top:10px}
+ .visual-frame{max-width:390px}
+ .float-one{right:0}.float-two{left:0}
+ .section-padding{padding:75px 0}
+ .about-grid{grid-template-columns:1fr;gap:35px}
+ .featured-card{grid-template-columns:1fr}
+ .featured-image{min-height:230px}
+ .featured-info{padding:27px}
+ .support-card{grid-template-columns:1fr}
+}
+@media(max-width:480px){
+ .hero h1{font-size:43px;letter-spacing:-2px}
+ .hero-description{font-size:13px}
+ .hero-actions{flex-direction:column;align-items:stretch}
+ .hero-actions .btn{width:100%}
+ .hero-visual{min-height:320px}
+ .visual-frame{min-height:320px;padding:17px}
+ .visual-center{padding:28px 5px}
+ .visual-symbol{width:85px;height:85px;font-size:34px}
+ .visual-center h3{font-size:18px}
+ .services-grid,.why-grid{grid-template-columns:1fr}
+ .about-visual{min-height:280px}
+ .footer-grid{grid-template-columns:1fr 1fr;gap:25px 15px}
+ .footer-brand{grid-column:1/-1}
+ .footer-bottom{flex-direction:column;text-align:center}
+ .cta-box{padding:42px 20px}
+ .support-card{padding:24px}
+ .support-actions{flex-direction:column}
+ .support-actions .btn{width:100%}
+}
+@media(max-width:370px){
+ .logo{font-size:21px;letter-spacing:2px}
+ .header-right{gap:5px}
+ .header-actions{gap:4px}
+ .header-icon{min-width:34px;height:34px}
+ .support-button{font-size:10px;padding:0 7px}
+ .menu-btn{width:27px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
+}
+</style>
+</head>
+
+<body>
+
+<header class="navbar">
+
+ <a href="index.html" class="logo">ECHO<span>X</span></a>
+
+ <div class="header-right">
+
+  <div class="header-actions" id="customerActions" hidden>
+
+   <a href="chat.html" class="header-icon support-button"
+      aria-label="Support" title="Support">
+      Support
+   </a>
+
+   <a href="notifications.html" class="header-icon"
+      aria-label="Notifications" title="Notifications">
+    <span class="bell-icon">🔔</span>
+    <span class="badge" id="notificationBadge" hidden>0</span>
+   </a>
+
+   <div class="profile-wrap">
+
+    <button class="header-icon profile-button" id="profileButton"
+            aria-label="My profile" title="My profile"
+            aria-expanded="false">
+     <span class="profile-initials" id="profileIcon">👤</span>
+    </button>
+
+    <div class="profile-dropdown" id="profileDropdown">
+
+     <div class="profile-info">
+      <div class="dropdown-avatar" id="dropdownAvatar">
+       <span>👤</span>
+      </div>
+      <div class="profile-info-text">
+       <strong id="profileDisplayName">My Account</strong>
+       <small id="profileDisplayEmail">Customer account</small>
+      </div>
+     </div>
+
+     <a class="profile-link" href="profile.html">👤 My Profile</a>
+     <a class="profile-link" href="edit-profile.html">✏️ Edit Profile</a>
+     <a class="profile-link" href="my-projects.html">📁 My Projects</a>
+
+     <div class="profile-divider"></div>
+
+     <button class="profile-link logout" id="logoutButton">
+      ↪ Logout
+     </button>
+
+    </div>
+   </div>
+  </div>
+
+  <button class="menu-btn" id="menuBtn"
+          aria-label="Open navigation" aria-expanded="false">☰</button>
+
+ </div>
+
+ <nav class="nav-links" id="navLinks">
+  <a href="index.html">Home</a>
+  <a href="about.html">About</a>
+  <a href="services.html">Services</a>
+  <a href="demos.html">Demos</a>
+  <a href="upcoming.html">Upcoming</a>
+  <a href="contact.html">Contact</a>
+  <a href="login.html" class="login-link" id="loginLink">Login</a>
+  <a href="register.html" class="nav-cta" id="registerLink">Get Started ↗</a>
+ </nav>
+
+</header>
+
+<section class="hero">
+ <div class="container hero-grid">
+
+  <div class="hero-content reveal">
+   <div class="eyebrow"><span class="eyebrow-dot"></span> YOUR DIGITAL PARTNER</div>
+   <h1>We Build Digital <span>Experiences</span> That Matter.</h1>
+   <p class="hero-description">
+    From creative ideas to powerful online experiences,
+    ECHOX helps businesses and individuals build a
+    professional digital presence through thoughtful
+    design and modern web solutions.
+   </p>
+   <div class="hero-actions">
+    <a href="contact.html" class="btn btn-primary">Start Your Project ↗</a>
+    <a href="demos.html" class="btn btn-outline">Explore Our Work →</a>
+   </div>
+   <div class="hero-note">
+    <span class="hero-note-line"></span>
+    DESIGN · DEVELOPMENT · DIGITAL SOLUTIONS
+   </div>
+  </div>
+
+  <div class="hero-visual reveal">
+   <div class="visual-glow"></div>
+   <div class="floating-label float-one">✦ Creative Thinking</div>
+   <div class="floating-label float-two">◈ Built With Purpose</div>
+   <div class="visual-frame">
+    <div class="visual-top">
+     <div class="visual-brand">ECHO<span>X</span></div>
+     <div class="visual-status">● DIGITAL STUDIO</div>
+    </div>
+    <div class="visual-center">
+     <div class="visual-symbol">EX</div>
+     <h3>Ideas Into Reality.</h3>
+     <p>Creating meaningful digital experiences.</p>
+    </div>
+    <div class="visual-bottom">
+     <div class="visual-stat"><strong>01</strong><span>DESIGN</span></div>
+     <div class="visual-stat"><strong>02</strong><span>DEVELOP</span></div>
+     <div class="visual-stat"><strong>03</strong><span>DELIVER</span></div>
+    </div>
+   </div>
+  </div>
+
+ </div>
+</section>
+
+<section class="about-section section-padding" id="about">
+ <div class="container about-grid">
+  <div class="about-visual reveal">
+   <div class="about-big-text">EX</div>
+   <div class="about-center">
+    <strong>ECHOX</strong>
+    <span>THINK · CREATE · INNOVATE</span>
+   </div>
+  </div>
+  <div class="about-content reveal">
+   <div class="section-tag">WHO WE ARE</div>
+   <h2 class="section-title">More Than Just <span style="color:var(--light)">Web Design.</span></h2>
+   <p class="section-description">
+    ECHOX is a digital-focused brand dedicated to creating
+    professional websites and meaningful online experiences.
+    We combine creativity, technology and a practical approach
+    to help turn ideas into digital solutions.
+   </p>
+   <p class="section-description">
+    Whether you are starting a business, building your personal
+    brand or improving your online presence, we aim to make
+    the process simple, professional and effective.
+   </p>
+   <div class="about-points">
+    <div class="about-point"><span class="point-check">✓</span> Purpose-driven website design</div>
+    <div class="about-point"><span class="point-check">✓</span> Modern and responsive experiences</div>
+    <div class="about-point"><span class="point-check">✓</span> Customer-focused approach</div>
+   </div>
+   <a href="about.html" class="btn btn-outline" style="margin-top:28px">Discover ECHOX →</a>
+  </div>
+ </div>
+</section>
+
+<section class="section-padding" id="services">
+ <div class="container">
+  <div class="center-heading reveal">
+   <div class="section-tag">WHAT WE DO</div>
+   <h2 class="section-title">Digital Solutions <span style="color:var(--light)">For Your Vision.</span></h2>
+   <p class="section-description">We focus on building digital experiences that look professional, work smoothly and support your goals.</p>
+  </div>
+  <div class="services-grid">
+   <article class="service-card reveal"><div class="service-icon">⌘</div><h3>Website Development</h3><p>Professional and responsive websites built to represent your brand and connect with your audience.</p></article>
+   <article class="service-card reveal"><div class="service-icon">✧</div><h3>UI / UX Design</h3><p>Clean, modern interfaces designed to create intuitive and engaging experiences for your visitors.</p></article>
+   <article class="service-card reveal"><div class="service-icon">◈</div><h3>E-Commerce Websites</h3><p>Online store experiences designed to showcase products and make digital shopping convenient.</p></article>
+   <article class="service-card reveal"><div class="service-icon">▣</div><h3>Business Websites</h3><p>Establish your business online with a professional website that communicates your services and identity.</p></article>
+   <article class="service-card reveal"><div class="service-icon">◎</div><h3>Portfolio Websites</h3><p>Showcase your work, skills and achievements through a personal online portfolio.</p></article>
+   <article class="service-card reveal"><div class="service-icon">⚙</div><h3>Custom Web Solutions</h3><p>Purpose-built web experiences and features designed around your specific requirements.</p></article>
+  </div>
+  <div style="text-align:center;margin-top:35px">
+   <a href="services.html" class="btn btn-outline">Explore All Services →</a>
+  </div>
+ </div>
+</section>
+
+<section class="featured-section section-padding" id="work">
+ <div class="container">
+  <div class="center-heading reveal">
+   <div class="section-tag">SELECTED WORK</div>
+   <h2 class="section-title">Our Latest <span style="color:var(--light)">Creation.</span></h2>
+   <p class="section-description">Take a look at the latest website published in our portfolio.</p>
+  </div>
+  <div id="featuredWebsite">
+   <div class="featured-empty"><h3>Loading latest project...</h3>Please wait while we retrieve our latest work.</div>
+  </div>
+  <div style="text-align:center;margin-top:30px">
+   <a href="demos.html" class="btn btn-outline">View All Website Demos →</a>
+  </div>
+ </div>
+</section>
+
+<section class="section-padding">
+ <div class="container">
+  <div class="center-heading reveal">
+   <div class="section-tag">THE ECHOX APPROACH</div>
+   <h2 class="section-title">Why Work With <span style="color:var(--light)">ECHOX?</span></h2>
+   <p class="section-description">Every project deserves attention, clarity and a thoughtful approach.</p>
+  </div>
+  <div class="why-grid">
+   <article class="why-card reveal"><h3>Designed With Purpose</h3><p>We focus on clear layouts and meaningful experiences rather than unnecessary design elements.</p></article>
+   <article class="why-card reveal"><h3>Responsive By Design</h3><p>We consider different screen sizes so your website provides a consistent experience across devices.</p></article>
+   <article class="why-card reveal"><h3>Customer Focused</h3><p>We value communication and aim to understand the requirements behind every project.</p></article>
+   <article class="why-card reveal"><h3>Modern Technology</h3><p>We explore modern web technologies and practical solutions to build useful digital experiences.</p></article>
+   <article class="why-card reveal"><h3>Attention To Detail</h3><p>From visual presentation to functionality, we believe the details matter.</p></article>
+   <article class="why-card reveal"><h3>Continuous Improvement</h3><p>We continue to improve our ideas, services and platform to deliver better experiences.</p></article>
+  </div>
+ </div>
+</section>
+
+<section class="support-section section-padding">
+ <div class="container">
+  <div class="support-card reveal">
+   <div>
+    <div class="section-tag">CUSTOMER SUPPORT</div>
+    <h2>We're Here To Help.</h2>
+    <p>Have questions about your project or need assistance? Connect directly with the ECHOX team through your private customer support chat.</p>
+   </div>
+   <div class="support-actions">
+    <a href="chat.html" class="btn btn-primary">💬 Chat With Our Team</a>
+    <a href="contact.html" class="btn btn-outline">Contact Us</a>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="section-padding" style="padding-top:0">
+ <div class="container">
+  <div class="cta-box reveal">
+   <div class="section-tag">WHAT'S NEXT?</div>
+   <h2>Something New Is Always<br>In Development.</h2>
+   <p>Explore the upcoming features, improvements and new ideas planned for the ECHOX platform.</p>
+   <a href="upcoming.html" class="btn btn-outline">Explore What's Coming →</a>
+  </div>
+ </div>
+</section>
+
+<section class="cta-section">
+ <div class="container">
+  <div class="cta-box reveal">
+   <div class="section-tag">LET'S BUILD SOMETHING</div>
+   <h2>Your Idea Deserves<br>A Great Digital Experience.</h2>
+   <p>Have a project in mind? Tell us what you are looking for. Let's discuss how ECHOX can help bring your idea to life.</p>
+   <a href="contact.html" class="btn btn-primary">Discuss Your Project ↗</a>
+  </div>
+ </div>
+</section>
+
+<footer class="footer">
+ <div class="container">
+  <div class="footer-grid">
+   <div class="footer-brand">
+    <a href="index.html" class="logo">ECHO<span>X</span></a>
+    <p>Building thoughtful digital experiences through creativity, technology and meaningful design.</p>
+   </div>
+   <div class="footer-column">
+    <h4>Explore</h4>
+    <a href="index.html">Home</a><a href="about.html">About Us</a>
+    <a href="services.html">Services</a><a href="demos.html">Website Demos</a>
+    <a href="upcoming.html">Upcoming Features</a>
+   </div>
+   <div class="footer-column">
+    <h4>Customer Account</h4>
+    <a href="login.html">Login</a><a href="register.html">Create Account</a>
+    <a href="profile.html">My Profile</a><a href="my-projects.html">My Projects</a>
+    <a href="chat.html">Support</a><a href="notifications.html">Notifications</a>
+   </div>
+   <div class="footer-column">
+    <h4>Get In Touch</h4>
+    <a href="mailto:officialechox1@gmail.com">officialechox1@gmail.com</a>
+    <a href="tel:+918050526318">+91 80505 26318</a>
+    <a href="https://wa.me/918050526318" target="_blank" rel="noopener">WhatsApp</a>
+    <a href="contact.html">Contact Form</a>
+   </div>
+  </div>
+  <div class="footer-bottom">
+   <p>© <span id="year"></span> ECHOX. All Rights Reserved.</p>
+   <div><a href="privacy.html">Privacy Policy</a> &nbsp; · &nbsp; <a href="terms.html">Terms & Conditions</a></div>
+  </div>
+ </div>
+</footer>
+
+<script>
+/* SUPABASE CONFIGURATION */
+
+const SUPABASE_URL="https://qpbwoeomaqhmbuvgfmwu.supabase.co";
+const SUPABASE_KEY="sb_publishable_oJSarwuE35OUNOOz71FPPg_uc_GcfRg";
+
+const db=window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY
+);
+
+/* ELEMENTS */
+
+const menuBtn=document.getElementById("menuBtn");
+const navLinks=document.getElementById("navLinks");
+const customerActions=document.getElementById("customerActions");
+const loginLink=document.getElementById("loginLink");
+const registerLink=document.getElementById("registerLink");
+const profileButton=document.getElementById("profileButton");
+const profileDropdown=document.getElementById("profileDropdown");
+const profileDisplayName=document.getElementById("profileDisplayName");
+const profileDisplayEmail=document.getElementById("profileDisplayEmail");
+const profileIcon=document.getElementById("profileIcon");
+const dropdownAvatar=document.getElementById("dropdownAvatar");
+const notificationBadge=document.getElementById("notificationBadge");
+const logoutButton=document.getElementById("logoutButton");
+
+document.getElementById("year").textContent=new Date().getFullYear();
+
+let notificationChannel=null;
+let currentUser=null;
+let authReady=false;
+let redirectingToLogin=false;
+
+/* LOGIN REDIRECT */
+
+function redirectToLogin(){
+ if(redirectingToLogin)return;
+
+ redirectingToLogin=true;
+
+ /* Never show the protected homepage to a logged-out visitor */
+ document.body.classList.remove("authenticated");
+
+ window.location.replace("login.html");
+}
+
+/* MOBILE MENU */
+
+menuBtn.addEventListener("click",()=>{
+ const open=navLinks.classList.toggle("show");
+ menuBtn.setAttribute("aria-expanded",String(open));
+ menuBtn.textContent=open?"✕":"☰";
+});
+
+navLinks.querySelectorAll("a").forEach(link=>{
+ link.addEventListener("click",()=>{
+  navLinks.classList.remove("show");
+  menuBtn.textContent="☰";
+  menuBtn.setAttribute("aria-expanded","false");
+ });
+});
+
+/* PROFILE DROPDOWN */
+
+profileButton.addEventListener("click",()=>{
+ const open=profileDropdown.classList.toggle("show");
+ profileButton.setAttribute("aria-expanded",String(open));
+});
+
+document.addEventListener("click",event=>{
+ if(!event.target.closest(".profile-wrap")){
+  profileDropdown.classList.remove("show");
+  profileButton.setAttribute("aria-expanded","false");
+ }
+});
+
+/* PROFILE INITIALS */
+
+function setProfileInitials(name){
+ const initial=(name||"U").trim().charAt(0).toUpperCase()||"U";
+
+ profileIcon.replaceChildren();
+ profileIcon.textContent=initial;
+ profileIcon.className="profile-initials";
+
+ dropdownAvatar.replaceChildren();
+
+ const span=document.createElement("span");
+ span.textContent=initial;
+ dropdownAvatar.appendChild(span);
+}
+
+/* PROFILE PHOTO */
+
+function setProfilePhoto(url,name){
+ if(!url)return;
+
+ try{
+  const parsed=new URL(url);
+
+  if(parsed.protocol!=="https:"&&parsed.protocol!=="http:")return;
+
+  const topImage=document.createElement("img");
+  topImage.className="profile-photo";
+  topImage.alt="Your profile picture";
+  topImage.src=parsed.href;
+
+  const dropdownImage=document.createElement("img");
+  dropdownImage.alt="Your profile picture";
+  dropdownImage.src=parsed.href;
+
+  topImage.onerror=()=>setProfileInitials(name);
+  dropdownImage.onerror=()=>setProfileInitials(name);
+
+  profileIcon.replaceChildren(topImage);
+  profileIcon.className="profile-initials";
+
+  dropdownAvatar.replaceChildren(dropdownImage);
+
+ }catch(error){
+  console.error("Invalid profile image URL:",error);
+ }
+}
+
+/* CUSTOMER VIEW */
+
+function showLoggedIn(user){
+ currentUser=user;
+
+ customerActions.hidden=false;
+ loginLink.hidden=true;
+ registerLink.hidden=true;
+
+ const email=user.email||"Customer";
+
+ profileDisplayName.textContent="My Account";
+ profileDisplayEmail.textContent=email;
+
+ setProfileInitials(email);
+}
+
+/* LOAD CUSTOMER PROFILE */
+
+async function loadProfile(user){
+ const {data,error}=await db
+  .from("profiles")
+  .select("full_name,email,avatar_url")
+  .eq("id",user.id)
+  .maybeSingle();
+
+ if(error){
+  console.error("Profile loading error:",error);
+  return;
+ }
+
+ if(!data||currentUser?.id!==user.id)return;
+
+ const name=data.full_name||"My Account";
+
+ profileDisplayName.textContent=name;
+ profileDisplayEmail.textContent=data.email||user.email||"";
+
+ setProfileInitials(name);
+
+ if(data.avatar_url){
+  setProfilePhoto(data.avatar_url,name);
+ }
+}
+
+/* NOTIFICATION COUNT */
+
+async function loadNotificationCount(userId){
+ const {count,error}=await db
+  .from("notifications")
+  .select("id",{count:"exact",head:true})
+  .eq("user_id",userId)
+  .eq("is_read",false);
+
+ if(error){
+  console.error("Notification count error:",error);
+  notificationBadge.hidden=true;
+  return;
+ }
+
+ if(currentUser?.id!==userId)return;
+
+ const total=count||0;
+
+ notificationBadge.hidden=total===0;
+ notificationBadge.textContent=total>99?"99+":String(total);
+}
+
+/* NOTIFICATION REALTIME */
+
+function subscribeNotifications(userId){
+ if(notificationChannel){
+  db.removeChannel(notificationChannel);
+  notificationChannel=null;
+ }
+
+ notificationChannel=db
+  .channel("homepage-notifications-"+userId)
+  .on("postgres_changes",{
+   event:"*",
+   schema:"public",
+   table:"notifications",
+   filter:"user_id=eq."+userId
+  },()=>{
+   loadNotificationCount(userId);
+  })
+  .subscribe();
+}
+
+/* INITIAL AUTHENTICATION CHECK */
+
+async function initializeAccount(){
+ try{
+  const {data,error}=await db.auth.getSession();
+
+  if(error){
+   console.error("Session error:",error);
+   redirectToLogin();
+   return;
+  }
+
+  const user=data.session?.user;
+
+  if(!user){
+   redirectToLogin();
+   return;
+  }
+
+  currentUser=user;
+
+  showLoggedIn(user);
+
+  /*
+   * Reveal the homepage only after a valid session
+   * has been found.
+   */
+  authReady=true;
+  document.body.classList.add("authenticated");
+
+  await Promise.all([
+   loadProfile(user),
+   loadNotificationCount(user.id)
+  ]);
+
+  if(currentUser?.id===user.id){
+   subscribeNotifications(user.id);
+  }
+
+ }catch(error){
+  console.error("Authentication check failed:",error);
+  redirectToLogin();
+ }
+}
+
+/* AUTH STATE CHANGES */
+
+db.auth.onAuthStateChange((event,session)=>{
+
+ if(event==="SIGNED_OUT"||!session){
+  if(authReady){
+   redirectToLogin();
+  }
+  return;
+ }
+
+ if(
+  event==="SIGNED_IN"||
+  event==="TOKEN_REFRESHED"||
+  event==="USER_UPDATED"
+ ){
+  if(session?.user){
+   currentUser=session.user;
+
+   if(authReady){
+    showLoggedIn(session.user);
+
+    /*
+     * Defer Supabase queries so they do not run
+     * inside the authentication callback.
+     */
+    setTimeout(()=>{
+     if(currentUser?.id!==session.user.id)return;
+
+     loadProfile(session.user);
+     loadNotificationCount(session.user.id);
+     subscribeNotifications(session.user.id);
+    },0);
+   }
+  }
+ }
+});
+
+/* LOGOUT */
+
+logoutButton.addEventListener("click",async()=>{
+ logoutButton.disabled=true;
+ logoutButton.textContent="Signing out...";
+
+ try{
+  const {error}=await db.auth.signOut();
+
+  if(error)throw error;
+
+  redirectToLogin();
+
+ }catch(error){
+  console.error("Logout error:",error);
+
+  alert("Unable to log out. Please try again.");
+
+  logoutButton.disabled=false;
+  logoutButton.textContent="↪ Logout";
+ }
+});
+
+/* SAFE WEBSITE URL */
+
+function safeUrl(value){
+ if(!value||typeof value!=="string")return null;
+
+ try{
+  const url=new URL(value.trim());
+
+  if(url.protocol!=="https:"&&url.protocol!=="http:")return null;
+
+  return url.href;
+
+ }catch{
+  return null;
+ }
+}
+
+/* LOAD LATEST PUBLISHED WEBSITE */
+
+async function loadLatestWebsite(){
+ const container=document.getElementById("featuredWebsite");
+
+ const {data,error}=await db
+  .from("websites")
+  .select("id,name,website_url,website_type,description,logo_url,category,updated_at,created_at")
+  .eq("is_published",true)
+  .order("updated_at",{ascending:false})
+  .order("created_at",{ascending:false})
+  .limit(1)
+  .maybeSingle();
+
+ if(error){
+  console.error("Website loading error:",error);
+
+  container.innerHTML=`
+   <div class="featured-empty">
+    <h3>Project information unavailable</h3>
+    Please visit our demos page to explore our work.
+   </div>`;
+
+  return;
+ }
+
+ if(!data){
+  container.innerHTML=`
+   <div class="featured-empty">
+    <h3>Our portfolio is growing.</h3>
+    Our latest website project will appear here once published.
+   </div>`;
+
+  return;
+ }
+
+ const card=document.createElement("article");
+ card.className="featured-card";
+
+ const imageArea=document.createElement("div");
+ imageArea.className="featured-image";
+
+ const logoUrl=safeUrl(data.logo_url);
+
+ if(logoUrl){
+  const image=document.createElement("img");
+
+  image.src=logoUrl;
+  image.alt=data.name+" logo";
+  image.loading="lazy";
+
+  image.onerror=()=>{
+   image.remove();
+
+   const placeholder=document.createElement("div");
+   placeholder.className="featured-placeholder";
+   placeholder.textContent="EX";
+
+   imageArea.appendChild(placeholder);
+  };
+
+  imageArea.appendChild(image);
+
+ }else{
+  const placeholder=document.createElement("div");
+
+  placeholder.className="featured-placeholder";
+  placeholder.textContent="EX";
+
+  imageArea.appendChild(placeholder);
+ }
+
+ const info=document.createElement("div");
+ info.className="featured-info";
+
+ const label=document.createElement("div");
+ label.className="featured-label";
+ label.textContent=data.category||data.website_type||"LATEST PROJECT";
+
+ const title=document.createElement("h3");
+ title.textContent=data.name||"ECHOX Website Project";
+
+ const description=document.createElement("p");
+ description.textContent=data.description||
+  "Explore one of the latest digital experiences developed by ECHOX.";
+
+ info.append(label,title,description);
+
+ const websiteUrl=safeUrl(data.website_url);
+
+ if(websiteUrl){
+  const button=document.createElement("a");
+
+  button.href=websiteUrl;
+  button.target="_blank";
+  button.rel="noopener noreferrer";
+  button.className="btn btn-primary";
+  button.textContent="View Website ↗";
+
+  info.appendChild(button);
+ }
+
+ card.append(imageArea,info);
+ container.replaceChildren(card);
+}
+
+/* SCROLL REVEAL */
+
+const revealElements=document.querySelectorAll(".reveal");
+
+if("IntersectionObserver" in window){
+ const observer=new IntersectionObserver((entries,obs)=>{
+  entries.forEach(entry=>{
+   if(entry.isIntersecting){
+    entry.target.classList.add("visible");
+    obs.unobserve(entry.target);
+   }
+  });
+ },{threshold:.12});
+
+ revealElements.forEach(element=>observer.observe(element));
+
+}else{
+ revealElements.forEach(element=>element.classList.add("visible"));
+}
+
+/* START */
+
+initializeAccount();
+
+loadLatestWebsite();
+
+window.addEventListener("beforeunload",()=>{
+ if(notificationChannel){
+  db.removeChannel(notificationChannel);
+ }
+});
+</script>
+
+</body>
+</html>

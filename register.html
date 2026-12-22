@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0A1931">
+  <title>Create Account | ECHOX</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --navy: #0A1931;
+      --blue: #1A3D63;
+      --medium: #4A7FA7;
+      --light: #B3CFE5;
+      --white: #F6FAFD;
+      --muted: #91A8BC;
+      --border: rgba(179,207,229,0.16);
+      --panel: rgba(10,25,49,0.82);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Inter', sans-serif;
+      color: var(--white);
+      background:
+        radial-gradient(circle at 50% 40%, rgba(74,127,167,0.16), transparent 38%),
+        linear-gradient(145deg, #071326, var(--navy), #102947);
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .navbar {
+      padding: 21px 7%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo {
+      font-size: 25px;
+      font-weight: 800;
+      letter-spacing: 2px;
+    }
+
+    .logo span {
+      color: var(--light);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 22px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .nav-links a:hover {
+      color: var(--light);
+    }
+
+    main {
+      width: 100%;
+      max-width: 550px;
+      margin: auto;
+      padding: 45px 18px 65px;
+    }
+
+    .heading {
+      text-align: center;
+      margin-bottom: 27px;
+    }
+
+    .eyebrow {
+      color: var(--light);
+      font-size: 11px;
+      letter-spacing: 3px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: clamp(29px, 5vw, 37px);
+      margin-bottom: 10px;
+    }
+
+    .heading p {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 30px;
+      backdrop-filter: blur(18px);
+      box-shadow: 0 20px 65px rgba(0,0,0,0.22);
+    }
+
+    .form-group {
+      margin-bottom: 19px;
+    }
+
+    label {
+      display: block;
+      color: var(--light);
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 9px;
+    }
+
+    .optional {
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 400;
+    }
+
+    input, select {
+      width: 100%;
+      height: 47px;
+      padding: 0 13px;
+      border: 1px solid rgba(179,207,229,0.2);
+      border-radius: 8px;
+      outline: none;
+      background: rgba(4,15,32,0.65);
+      color: var(--white);
+      font-family: inherit;
+      font-size: 13px;
+      transition: 0.2s;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--medium);
+      box-shadow: 0 0 0 3px rgba(74,127,167,0.12);
+    }
+
+    input::placeholder {
+      color: #71869B;
+    }
+
+    select {
+      color-scheme: dark;
+      cursor: pointer;
+    }
+
+    .phone-row {
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      gap: 9px;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.6;
+      margin-top: 7px;
+    }
+
+    .password-wrap {
+      position: relative;
+    }
+
+    .password-wrap input {
+      padding-right: 65px;
+    }
+
+    .toggle-password {
+      position: absolute;
+      top: 50%;
+      right: 12px;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      color: var(--light);
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .password-strength {
+      height: 4px;
+      width: 100%;
+      background: rgba(179,207,229,0.12);
+      border-radius: 5px;
+      margin-top: 9px;
+      overflow: hidden;
+    }
+
+    .strength-bar {
+      height: 100%;
+      width: 0;
+      background: var(--medium);
+      transition: 0.2s;
+    }
+
+    .strength-text {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .terms {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin: 21px 0;
+    }
+
+    .terms input {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      margin-top: 2px;
+      accent-color: var(--medium);
+    }
+
+    .terms label {
+      margin: 0;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.7;
+      font-weight: 400;
+    }
+
+    .terms a {
+      color: var(--light);
+      text-decoration: underline;
+    }
+
+    .submit-btn {
+      width: 100%;
+      height: 48px;
+      border: none;
+      border-radius: 8px;
+      background: linear-gradient(110deg, var(--medium), var(--blue));
+      color: white;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: 0.25s;
+    }
+
+    .submit-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 22px rgba(74,127,167,0.22);
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .message {
+      display: none;
+      padding: 13px 14px;
+      border-radius: 8px;
+      margin-bottom: 19px;
+      font-size: 12px;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .message.success {
+      display: block;
+      color: #BDEBD0;
+      background: rgba(45,145,94,0.13);
+      border: 1px solid rgba(80,190,130,0.25);
+    }
+
+    .message.error {
+      display: block;
+      color: #FFC1C1;
+      background: rgba(180,50,50,0.12);
+      border: 1px solid rgba(220,90,90,0.25);
+    }
+
+    .login-link {
+      text-align: center;
+      margin-top: 23px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .login-link a {
+      color: var(--light);
+      font-weight: 700;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 21px;
+      text-align: center;
+      color: #71869B;
+      font-size: 11px;
+    }
+
+    @media(max-width: 600px) {
+      .navbar {
+        padding: 18px 5%;
+      }
+
+      .nav-links {
+        gap: 13px;
+        font-size: 11px;
+      }
+
+      .card {
+        padding: 22px 17px;
+      }
+    }
+
+    @media(max-width: 370px) {
+      .phone-row {
+        grid-template-columns: 90px 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="navbar">
+    <a href="index.html" class="logo">ECHO<span>X</span></a>
+
+    <nav class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="login.html">Login</a>
+    </nav>
+  </header>
+
+  <main>
+
+    <div class="heading">
+      <div class="eyebrow">JOIN ECHOX</div>
+      <h1>Create Your Account</h1>
+      <p>Register to connect with ECHOX, manage your projects and access your customer dashboard.</p>
+    </div>
+
+    <section class="card">
+
+      <div
+        id="formMessage"
+        class="message"
+        role="status"
+        aria-live="polite"
+      ></div>
+
+      <form id="registerForm">
+
+        <div class="form-group">
+          <label for="fullName">Full Name *</label>
+          <input
+            type="text"
+            id="fullName"
+            maxlength="100"
+            autocomplete="name"
+            placeholder="Enter your full name"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email Address *</label>
+          <input
+            type="email"
+            id="email"
+            maxlength="254"
+            autocomplete="email"
+            placeholder="Enter your email address"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="phone">
+            Mobile Number <span class="optional">(Optional)</span>
+          </label>
+
+          <div class="phone-row">
+            <select id="countryCode" aria-label="Country code">
+              <option value="+91">+91</option>
+              <option value="+1">+1</option>
+              <option value="+44">+44</option>
+              <option value="+971">+971</option>
+              <option value="+966">+966</option>
+              <option value="+65">+65</option>
+              <option value="+61">+61</option>
+              <option value="+94">+94</option>
+              <option value="+977">+977</option>
+            </select>
+
+            <input
+              type="tel"
+              id="phone"
+              maxlength="15"
+              inputmode="numeric"
+              autocomplete="tel-national"
+              placeholder="Mobile number"
+            >
+          </div>
+
+          <p class="hint">
+            You can add your phone number now or update it later from your profile.
+          </p>
+        </div>
+
+        <div class="form-group">
+          <label for="category">Account Category *</label>
+
+          <select id="category" required>
+            <option value="" disabled selected>Select your category</option>
+            <option value="Student">Student</option>
+            <option value="Teacher">Teacher</option>
+            <option value="Developer">Developer</option>
+            <option value="Business Owner">Business Owner</option>
+            <option value="Freelancer">Freelancer</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password *</label>
+
+          <div class="password-wrap">
+            <input
+              type="password"
+              id="password"
+              minlength="8"
+              autocomplete="new-password"
+              placeholder="Create a password"
+              required
+            >
+
+            <button
+              type="button"
+              class="toggle-password"
+              data-target="password"
+            >SHOW</button>
+          </div>
+
+          <div class="password-strength">
+            <div class="strength-bar" id="strengthBar"></div>
+          </div>
+
+          <p class="strength-text" id="strengthText">
+            Use at least 8 characters.
+          </p>
+        </div>
+
+        <div class="form-group">
+          <label for="confirmPassword">Confirm Password *</label>
+
+          <div class="password-wrap">
+            <input
+              type="password"
+              id="confirmPassword"
+              minlength="8"
+              autocomplete="new-password"
+              placeholder="Re-enter your password"
+              required
+            >
+
+            <button
+              type="button"
+              class="toggle-password"
+              data-target="confirmPassword"
+            >SHOW</button>
+          </div>
+        </div>
+
+        <div class="terms">
+          <input type="checkbox" id="agreeTerms" required>
+
+          <label for="agreeTerms">
+            I agree to the ECHOX
+            <a href="terms.html" target="_blank" rel="noopener">Terms & Conditions</a>
+            and
+            <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.
+          </label>
+        </div>
+
+        <button type="submit" class="submit-btn" id="submitBtn">
+          CREATE ACCOUNT
+        </button>
+
+      </form>
+
+      <div class="login-link">
+        Already have an account?
+        <a href="login.html">Sign in</a>
+      </div>
+
+    </section>
+
+  </main>
+
+  <footer>
+    © <span id="year"></span> ECHOX. All rights reserved.
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script>
+    const SUPABASE_URL = "https://qpbwoeomaqhmbuvgfmwu.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_oJSarwuE35OUNOOz71FPPg_uc_GcfRg";
+
+    const supabaseClient = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_ANON_KEY
+    );
+
+    const form = document.getElementById("registerForm");
+    const submitBtn = document.getElementById("submitBtn");
+    const messageBox = document.getElementById("formMessage");
+
+    const allowedCategories = [
+      "Student",
+      "Teacher",
+      "Developer",
+      "Business Owner",
+      "Freelancer",
+      "Other"
+    ];
+
+    document.getElementById("year").textContent =
+      new Date().getFullYear();
+
+    function showMessage(message, type) {
+      messageBox.textContent = message;
+      messageBox.className = "message " + type;
+
+      messageBox.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest"
+      });
+    }
+
+    function clearMessage() {
+      messageBox.textContent = "";
+      messageBox.className = "message";
+    }
+
+    // Show / hide password
+    document.querySelectorAll(".toggle-password").forEach(button => {
+      button.addEventListener("click", () => {
+        const input = document.getElementById(button.dataset.target);
+
+        const isPassword = input.type === "password";
+
+        input.type = isPassword ? "text" : "password";
+        button.textContent = isPassword ? "HIDE" : "SHOW";
+      });
+    });
+
+    // Password strength indicator
+    const passwordInput = document.getElementById("password");
+    const strengthBar = document.getElementById("strengthBar");
+    const strengthText = document.getElementById("strengthText");
+
+    passwordInput.addEventListener("input", () => {
+      const password = passwordInput.value;
+
+      let score = 0;
+
+      if (password.length >= 8) score++;
+      if (/[A-Z]/.test(password)) score++;
+      if (/[a-z]/.test(password)) score++;
+      if (/[0-9]/.test(password)) score++;
+      if (/[^A-Za-z0-9]/.test(password)) score++;
+
+      const widths = ["0%", "20%", "40%", "60%", "80%", "100%"];
+      const labels = [
+        "Use at least 8 characters.",
+        "Very weak password",
+        "Weak password",
+        "Fair password",
+        "Good password",
+        "Strong password"
+      ];
+
+      strengthBar.style.width = widths[score];
+      strengthText.textContent = labels[score];
+    });
+
+    // Registration
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      clearMessage();
+
+      const fullName =
+        document.getElementById("fullName").value.trim();
+
+      const email =
+        document.getElementById("email").value.trim().toLowerCase();
+
+      const phone =
+        document.getElementById("phone").value.trim();
+
+      const countryCode =
+        document.getElementById("countryCode").value;
+
+      const category =
+        document.getElementById("category").value;
+
+      const password =
+        document.getElementById("password").value;
+
+      const confirmPassword =
+        document.getElementById("confirmPassword").value;
+
+      const agreed =
+        document.getElementById("agreeTerms").checked;
+
+      if (!fullName) {
+        showMessage("Please enter your full name.", "error");
+        return;
+      }
+
+      if (!email) {
+        showMessage("Please enter your email address.", "error");
+        return;
+      }
+
+      if (phone && !/^[0-9]{7,15}$/.test(phone)) {
+        showMessage(
+          "Enter a valid mobile number using 7 to 15 digits, or leave it empty.",
+          "error"
+        );
+        return;
+      }
+
+      if (!allowedCategories.includes(category)) {
+        showMessage("Please select a valid account category.", "error");
+        return;
+      }
+
+      if (password.length < 8) {
+        showMessage(
+          "Your password must contain at least 8 characters.",
+          "error"
+        );
+        return;
+      }
+
+      if (password !== confirmPassword) {
+        showMessage("Your passwords do not match.", "error");
+        return;
+      }
+
+      if (!agreed) {
+        showMessage(
+          "Please accept the Terms & Conditions and Privacy Policy.",
+          "error"
+        );
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "CREATING ACCOUNT...";
+
+      try {
+        /*
+          The redirect uses an existing HTML page.
+          No additional callback HTML file is required.
+        */
+
+        const redirectUrl = new URL(
+          "login.html",
+          window.location.href
+        ).href;
+
+        const userMetadata = {
+          full_name: fullName,
+          user_category: category,
+          phone: phone || "",
+          country_code: phone ? countryCode : "+91"
+        };
+
+        const { data, error } =
+          await supabaseClient.auth.signUp({
+            email: email,
+            password: password,
+
+            options: {
+              emailRedirectTo: redirectUrl,
+              data: userMetadata
+            }
+          });
+
+        if (error) throw error;
+
+        /*
+          Supabase sends the confirmation email.
+          The profile row should be created by your
+          existing handle_new_user() database trigger.
+        */
+
+        if (data.session) {
+          showMessage(
+            "Your account was created and you are signed in. Opening login page...",
+            "success"
+          );
+
+          setTimeout(() => {
+            window.location.replace("login.html");
+          }, 1800);
+
+        } else {
+          showMessage(
+            "Registration successful! Please check your email and click the confirmation link to activate your account. After confirming, return to the login page and sign in.",
+            "success"
+          );
+
+          form.reset();
+          strengthBar.style.width = "0%";
+          strengthText.textContent = "Use at least 8 characters.";
+        }
+
+      } catch (error) {
+        console.error("Registration error:", error);
+
+        let errorText =
+          error.message || "Unable to create your account. Please try again.";
+
+        if (
+          error.code === "23505" ||
+          errorText.toLowerCase().includes("profiles_phone_key")
+        ) {
+          errorText =
+            "This mobile number is already registered. Please use another number or leave the optional phone field empty.";
+        }
+
+        showMessage(errorText, "error");
+
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "CREATE ACCOUNT";
+      }
+    });
+  </script>
+
+</body>
+</html>
