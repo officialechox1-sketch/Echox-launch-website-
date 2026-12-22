@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Support Chat | ECHOX</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{
+ --navy:#0A1931;--blue:#1A3D63;--medium:#4A7FA7;
+ --light:#B3CFE5;--white:#F6FAFD;--muted:#91A8BC;
+ --border:rgba(179,207,229,.15);
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;font-family:Arial,sans-serif;color:var(--white)}
+body{
+ visibility:hidden;overflow:hidden;
+ background:radial-gradient(circle at 50% 40%,rgba(74,127,167,.16),transparent 38%),linear-gradient(145deg,#071326,var(--navy),#102947);
+}
+body.auth-ready{visibility:visible}
+button,textarea{font:inherit}
+.page{width:100%;height:100vh;height:100dvh;padding:18px 22px;display:flex;flex-direction:column;overflow:hidden}
+.container{width:100%;max-width:1050px;flex:1;min-height:0;margin:0 auto;display:flex;flex-direction:column}
+.header{flex-shrink:0;display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:19px}
+.brand{font-size:25px;font-weight:900;letter-spacing:3px;text-decoration:none;color:var(--white)}
+.brand span{color:var(--light)}
+.header-links{display:flex;gap:9px}
+.nav-link{text-decoration:none;color:var(--light);font-size:12px;padding:10px 13px;border:1px solid var(--border);border-radius:9px}
+.nav-link:hover{background:rgba(74,127,167,.2)}
+.intro{flex-shrink:0;margin-bottom:16px}
+h1{font-size:27px;margin:0 0 7px}
+.subtitle{font-size:13px;color:var(--muted);line-height:1.5}
+.chat-card{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--border);border-radius:16px;background:rgba(7,19,38,.55);box-shadow:0 15px 50px rgba(0,0,0,.13)}
+.chat-header{flex-shrink:0;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--border);background:rgba(26,61,99,.2)}
+.support-info{display:flex;align-items:center;gap:12px;min-width:0}
+.support-avatar{width:43px;height:43px;flex-shrink:0;border-radius:50%;background:linear-gradient(135deg,var(--medium),var(--blue));display:grid;place-items:center;font-weight:900;font-size:16px}
+.support-name{font-size:14px;font-weight:bold}
+.support-subtitle{font-size:11px;color:var(--muted);margin-top:5px}
+.status{font-size:10px;color:#a8d9ff;background:rgba(74,127,167,.2);border-radius:20px;padding:7px 11px;white-space:nowrap;flex-shrink:0}
+.messages{flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;align-items:stretch;gap:13px;padding:18px 17px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.date-divider{align-self:center;flex:0 0 auto;color:var(--muted);font-size:10px;padding:6px 12px;border-radius:20px;background:rgba(255,255,255,.035);margin:3px 0}
+.message-row{display:flex;flex-direction:column;align-self:flex-start;align-items:flex-start;max-width:78%;width:auto;flex:0 0 auto}
+.message-row.mine{align-self:flex-end;align-items:flex-end}
+.bubble{display:block;width:fit-content;max-width:100%;min-height:0;height:auto;padding:11px 14px;border-radius:13px 13px 13px 3px;background:rgba(74,127,167,.2);border:1px solid var(--border);font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.mine .bubble{background:rgba(26,61,99,.9);border-radius:13px 13px 3px 13px}
+.message-meta{font-size:10px;color:var(--muted);margin-top:5px;line-height:1.4}
+.attachment{display:block;margin-top:8px;font-size:11px;color:var(--light)}
+.composer{flex:0 0 auto;padding:13px 16px;border-top:1px solid var(--border);background:rgba(7,19,38,.92)}
+.composer textarea{display:block;width:100%;min-height:52px;max-height:115px;resize:vertical;padding:11px 13px;color:white;background:rgba(255,255,255,.045);border:1px solid var(--border);border-radius:10px;outline:none;font-size:14px;line-height:1.5}
+.composer textarea:focus{border-color:var(--medium)}
+.composer textarea::placeholder{color:#91a8bc}
+.composer-bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:9px}
+.composer-hint{font-size:10px;color:var(--muted);line-height:1.5}
+.send-btn{border:0;border-radius:9px;background:var(--medium);color:white;padding:11px 19px;font-size:12px;font-weight:bold;min-width:115px;min-height:40px;cursor:pointer}
+.send-btn:hover{background:#5c8eb7}
+.send-btn:disabled{opacity:.5;cursor:not-allowed}
+.empty{margin:auto;text-align:center;padding:22px;color:var(--muted);font-size:13px;line-height:1.6}
+.empty strong{display:block;color:var(--light);font-size:16px;margin-bottom:8px}
+.loading{text-align:center;color:var(--muted);padding:20px;font-size:12px}
+.closed-banner{flex-shrink:0;padding:13px 16px;text-align:center;background:rgba(145,168,188,.09);border-top:1px solid var(--border);color:var(--muted);font-size:12px;line-height:1.5}
+.toast{position:fixed;right:15px;bottom:15px;z-index:10;display:none;max-width:320px;padding:12px 16px;border:1px solid var(--border);border-radius:10px;background:#163b5e;color:white;font-size:12px}
+@media(max-width:600px){
+ .page{padding:10px 11px;padding-top:max(10px,env(safe-area-inset-top));padding-bottom:max(10px,env(safe-area-inset-bottom))}
+ .header{margin-bottom:13px}.brand{font-size:22px}.header-links{gap:7px}
+ .nav-link{padding:9px 10px;font-size:11px}.intro{margin-bottom:11px}
+ h1{font-size:23px;margin-bottom:5px}.subtitle{font-size:12px}
+ .chat-card{border-radius:13px}.chat-header{padding:11px 12px;gap:8px}
+ .support-info{gap:9px}.support-avatar{width:38px;height:38px;font-size:14px}
+ .support-name{font-size:12px}.support-subtitle{font-size:10px}
+ .status{font-size:9px;padding:6px 8px}
+ .messages{padding:13px 10px;gap:11px}.message-row{max-width:86%}
+ .bubble{font-size:14px;padding:10px 12px}.message-meta{font-size:9px}
+ .composer{padding:10px 10px;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+ .composer textarea{min-height:48px;max-height:95px;font-size:14px;padding:10px 11px}
+ .composer-bottom{gap:8px;margin-top:8px}.composer-hint{font-size:9px;max-width:62%}
+ .send-btn{min-width:100px;padding:10px 12px;font-size:11px}
+ .closed-banner{font-size:11px;padding:11px}
+}
+@media(max-width:370px){
+ .page{padding-left:8px;padding-right:8px}.brand{font-size:20px}
+ .nav-link{padding:8px;font-size:10px}.support-name{font-size:11px}
+ .status{font-size:8px}.composer-hint{font-size:8px}.send-btn{min-width:90px}
+}
+</style>
+</head>
+<body>
+
+<div class="page">
+ <div class="container">
+  <header class="header">
+   <a href="index.html" class="brand">ECHO<span>X</span></a>
+   <div class="header-links">
+    <a href="my-projects.html" class="nav-link">My Projects</a>
+    <a href="profile.html" class="nav-link">Profile</a>
+   </div>
+  </header>
+
+  <section class="intro">
+   <h1>Customer Support</h1>
+   <div class="subtitle">Have a question? Chat directly with the ECHOX team.</div>
+  </section>
+
+  <section class="chat-card">
+   <div class="chat-header">
+    <div class="support-info">
+     <div class="support-avatar">E</div>
+     <div>
+      <div class="support-name">ECHOX Support Team</div>
+      <div class="support-subtitle">Private customer conversation</div>
+     </div>
+    </div>
+    <span class="status" id="chatStatus">Connecting...</span>
+   </div>
+
+   <div class="messages" id="messages">
+    <div class="loading">Loading your conversation...</div>
+   </div>
+   <div id="closedArea"></div>
+   <div class="composer" id="composer">
+    <textarea id="messageInput" maxlength="5000" rows="2" placeholder="Write your message..."></textarea>
+    <div class="composer-bottom">
+     <span class="composer-hint">Enter to send · Shift + Enter for a new line</span>
+     <button class="send-btn" id="sendBtn" type="button">Send Message ↗</button>
+    </div>
+   </div>
+  </section>
+ </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const SUPABASE_URL="https://qpbwoeomaqhmbuvgfmwu.supabase.co";
+const SUPABASE_KEY="sb_publishable_oJSarwuE35OUNOOz71FPPg_uc_GcfRg";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let currentUser=null;
+let conversation=null;
+let messages=[];
+let realtimeChannel=null;
+let sending=false;
+let authRedirecting=false;
+
+const $=id=>document.getElementById(id);
+
+function esc(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",
+  '"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function toast(message){
+ const el=$("toast");
+ el.textContent=message;
+ el.style.display="block";
+ clearTimeout(toast.timer);
+ toast.timer=setTimeout(()=>el.style.display="none",3200);
+}
+
+function redirectToLogin(){
+ if(authRedirecting)return;
+ authRedirecting=true;
+ document.body.classList.remove("auth-ready");
+ location.replace("login.html");
+}
+
+async function verifyCurrentUser(){
+ const {data,error}=await db.auth.getUser();
+ if(error||!data?.user){
+  redirectToLogin();
+  return false;
+ }
+
+ if(currentUser&&data.user.id!==currentUser.id){
+  redirectToLogin();
+  return false;
+ }
+
+ currentUser=data.user;
+ return true;
+}
+
+async function authenticate(){
+ const {data,error}=await db.auth.getSession();
+ if(error||!data?.session){
+  redirectToLogin();
+  return false;
+ }
+
+ currentUser=data.session.user;
+
+ const valid=await verifyCurrentUser();
+ if(!valid)return false;
+
+ const {data:profile,error:profileError}=await db
+  .from("profiles")
+  .select("id,account_status")
+  .eq("id",currentUser.id)
+  .maybeSingle();
+
+ if(profileError){
+  console.error("Profile verification:",profileError);
+  showError("Unable to verify your account. Please try again.");
+  return false;
+ }
+
+ if(!profile||profile.account_status==="inactive"||profile.account_status==="suspended"||profile.account_status==="disabled"){
+  await db.auth.signOut();
+  redirectToLogin();
+  return false;
+ }
+
+ return true;
+}
+
+function showError(message){
+ $("messages").innerHTML=`
+  <div class="empty">
+   <strong>Unable to open chat</strong>
+   ${esc(message)}
+  </div>`;
+ $("chatStatus").textContent="Unavailable";
+ $("composer").style.display="none";
+}
+
+async function getOrCreateConversation(){
+ const valid=await verifyCurrentUser();
+ if(!valid)return false;
+
+ const {data,error}=await db.from("conversations")
+  .select("id,user_id,subject,status,last_message_at,created_at")
+  .eq("user_id",currentUser.id)
+  .order("created_at",{ascending:false})
+  .limit(1);
+
+ if(error){
+  console.error("Conversation lookup:",error);
+  showError("Could not load your conversation. Please check your account access.");
+  return false;
+ }
+
+ if(data&&data.length){
+  conversation=data[0];
+  return conversation.user_id===currentUser.id;
+ }
+
+ const {data:newConversation,error:createError}=await db.from("conversations")
+  .insert({
+   user_id:currentUser.id,
+   subject:"Customer Support",
+   status:"open"
+  })
+  .select("id,user_id,subject,status,last_message_at,created_at")
+  .single();
+
+ if(createError){
+  console.error("Conversation creation:",createError);
+  showError("Could not start a conversation. Please try again later.");
+  return false;
+ }
+
+ if(!newConversation||newConversation.user_id!==currentUser.id){
+  showError("Conversation ownership could not be verified.");
+  return false;
+ }
+
+ conversation=newConversation;
+ return true;
+}
+
+async function loadMessages(){
+ const valid=await verifyCurrentUser();
+ if(!valid||!conversation||conversation.user_id!==currentUser.id)return false;
+
+ const {data,error}=await db.from("messages")
+  .select("id,conversation_id,sender_id,message_text,attachment_url,read_at,created_at")
+  .eq("conversation_id",conversation.id)
+  .order("created_at",{ascending:true})
+  .limit(500);
+
+ if(error){
+  console.error("Messages lookup:",error);
+  showError("Your messages could not be loaded. Please check your connection.");
+  return false;
+ }
+
+ messages=data||[];
+ await markAdminMessagesRead();
+ renderMessages();
+ return true;
+}
+
+async function markAdminMessagesRead(){
+ const unread=messages.filter(m=>
+  m.sender_id!==currentUser.id&&!m.read_at
+ );
+
+ for(const msg of unread){
+  const valid=await verifyCurrentUser();
+  if(!valid)return;
+
+  const {error}=await db.rpc("mark_message_read",{
+   p_message_id:msg.id
+  });
+
+  if(error)console.warn("Read status update:",error);
+  else msg.read_at=new Date().toISOString();
+ }
+}
+
+function timeLabel(value){
+ const d=new Date(value);
+ return isNaN(d)?"":d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+}
+
+function dateLabel(value){
+ const d=new Date(value);
+ return isNaN(d)?"":d.toLocaleDateString([],{day:"numeric",month:"short",year:"numeric"});
+}
+
+function renderMessages(){
+ const area=$("messages");
+
+ if(!messages.length){
+  area.innerHTML=`
+   <div class="empty">
+    <strong>Welcome to ECHOX Support!</strong>
+    Send us a message about your website, project, service, or any question.
+    Our team will reply here.
+   </div>`;
+ }else{
+  let previousDate="";
+  area.innerHTML=messages.map(m=>{
+   const date=dateLabel(m.created_at);
+   let divider="";
+   if(date!==previousDate){
+    divider=`<div class="date-divider">${esc(date)}</div>`;
+    previousDate=date;
+   }
+   return divider+renderMessage(m);
+  }).join("");
+ }
+
+ updateConversationStatus();
+ scrollToBottom();
+}
+
+function renderMessage(m){
+ const mine=m.sender_id===currentUser.id;
+ let attachment="";
+
+ if(m.attachment_url){
+  try{
+   const url=new URL(m.attachment_url);
+   if(url.protocol==="https:"){
+    attachment=`<a class="attachment" href="${esc(url.href)}" target="_blank" rel="noopener noreferrer">Open attachment ↗</a>`;
+   }
+  }catch(e){}
+ }
+
+ return `
+  <div class="message-row ${mine?"mine":""}">
+   <div class="bubble">${esc(m.message_text)}${attachment}</div>
+   <div class="message-meta">
+    ${mine?"You":"ECHOX Support"} · ${esc(timeLabel(m.created_at))}
+   </div>
+  </div>`;
+}
+
+function scrollToBottom(){
+ const area=$("messages");
+ requestAnimationFrame(()=>area.scrollTop=area.scrollHeight);
+}
+
+function updateConversationStatus(){
+ const closed=conversation?.status==="closed";
+ $("chatStatus").textContent=closed?"Conversation closed":"Support chat";
+ $("composer").style.display=closed?"none":"block";
+ $("closedArea").innerHTML=closed?
+  `<div class="closed-banner">
+   This conversation has been closed by the support team.
+   Please contact us through the Contact page if you need further assistance.
+  </div>`:"";
+}
+
+async function sendMessage(){
+ if(sending||!conversation)return;
+
+ const valid=await verifyCurrentUser();
+ if(!valid)return;
+
+ if(conversation.user_id!==currentUser.id){
+  showError("Conversation ownership could not be verified.");
+  return;
+ }
+
+ if(conversation.status==="closed"){
+  toast("This conversation is closed.");
+  return;
+ }
+
+ const input=$("messageInput");
+ const value=input.value.trim();
+ if(!value)return;
+
+ if(value.length>5000){
+  toast("Message is too long.");
+  return;
+ }
+
+ sending=true;
+ $("sendBtn").disabled=true;
+ $("sendBtn").textContent="Sending...";
+
+ try{
+  const stillValid=await verifyCurrentUser();
+  if(!stillValid)return;
+
+  const {data,error}=await db.from("messages").insert({
+   conversation_id:conversation.id,
+   sender_id:currentUser.id,
+   message_text:value
+  }).select("id,conversation_id,sender_id,message_text,attachment_url,read_at,created_at").single();
+
+  if(error){
+   console.error("Message send:",error);
+   toast("Message could not be sent. Please try again.");
+  }else{
+   input.value="";
+   input.style.height="auto";
+
+   if(!messages.some(m=>m.id===data.id)){
+    messages.push(data);
+    renderMessages();
+   }
+
+   const {error:updateError}=await db.from("conversations")
+    .update({last_message_at:data.created_at})
+    .eq("id",conversation.id)
+    .eq("user_id",currentUser.id);
+
+   if(updateError)console.warn("Conversation timestamp:",updateError);
+  }
+ }catch(error){
+  console.error("Send message error:",error);
+  toast("Something went wrong. Please try again.");
+ }finally{
+  sending=false;
+  $("sendBtn").disabled=false;
+  $("sendBtn").textContent="Send Message ↗";
+  if(document.body.classList.contains("auth-ready"))input.focus();
+ }
+}
+
+function subscribeToMessages(){
+ if(realtimeChannel){
+  db.removeChannel(realtimeChannel);
+  realtimeChannel=null;
+ }
+
+ realtimeChannel=db.channel("customer-chat-"+conversation.id)
+  .on("postgres_changes",{
+   event:"INSERT",schema:"public",table:"messages",
+   filter:"conversation_id=eq."+conversation.id
+  },async payload=>{
+   if(!document.body.classList.contains("auth-ready"))return;
+
+   const valid=await verifyCurrentUser();
+   if(!valid)return;
+
+   const msg=payload.new;
+   if(!messages.some(m=>m.id===msg.id)){
+    messages.push(msg);
+
+    if(msg.sender_id!==currentUser.id){
+     const {error}=await db.rpc("mark_message_read",{p_message_id:msg.id});
+     if(error)console.warn("Could not mark incoming message read:",error);
+     else msg.read_at=new Date().toISOString();
+    }
+
+    renderMessages();
+   }
+  })
+  .on("postgres_changes",{
+   event:"UPDATE",schema:"public",table:"conversations",
+   filter:"id=eq."+conversation.id
+  },async payload=>{
+   const valid=await verifyCurrentUser();
+   if(!valid)return;
+
+   if(payload.new.user_id!==currentUser.id)return;
+   conversation.status=payload.new.status;
+   renderMessages();
+  })
+  .subscribe(status=>{
+   if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"){
+    console.warn("Chat realtime connection:",status);
+   }
+  });
+}
+
+$("sendBtn").addEventListener("click",sendMessage);
+
+$("messageInput").addEventListener("keydown",e=>{
+ if(e.key==="Enter"&&!e.shiftKey){
+  e.preventDefault();
+  sendMessage();
+ }
+});
+
+$("messageInput").addEventListener("input",e=>{
+ const el=e.target;
+ el.style.height="auto";
+ el.style.height=Math.min(el.scrollHeight,115)+"px";
+});
+
+db.auth.onAuthStateChange((event,session)=>{
+ if(event==="SIGNED_OUT"||!session){
+  redirectToLogin();
+  return;
+ }
+
+ if(currentUser&&session.user.id!==currentUser.id){
+  redirectToLogin();
+ }
+});
+
+window.addEventListener("beforeunload",()=>{
+ if(realtimeChannel)db.removeChannel(realtimeChannel);
+});
+
+(async()=>{
+ try{
+  const authenticated=await authenticate();
+  if(!authenticated)return;
+
+  document.body.classList.add("auth-ready");
+
+  const ready=await getOrCreateConversation();
+  if(!ready)return;
+
+  const loaded=await loadMessages();
+  if(loaded)subscribeToMessages();
+ }catch(error){
+  console.error("Support chat initialization:",error);
+  showError("Something went wrong while opening your support chat.");
+  document.body.classList.add("auth-ready");
+ }
+})();
+</script>
+</body>
+</html>

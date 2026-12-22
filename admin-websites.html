@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Manage Websites | ECHOX Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{
+ --navy:#0A1931;--blue:#1A3D63;--medium:#4A7FA7;
+ --light:#B3CFE5;--white:#F6FAFD;--muted:#91A8BC;
+ --border:rgba(179,207,229,.15);--panel:rgba(246,250,253,.055);
+ --green:#51d6a0;--red:#ff8888;--orange:#ffca75;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+ min-height:100vh;font-family:Arial,sans-serif;color:var(--white);
+ background:radial-gradient(circle at 50% 40%,rgba(74,127,167,.16),transparent 38%),linear-gradient(145deg,#071326,var(--navy),#102947);
+ visibility:hidden;
+}
+body.auth-ready{visibility:visible}
+button,input,select,textarea{font:inherit}
+.header{min-height:70px;padding:14px 5%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);background:rgba(7,19,38,.7)}
+.logo{font-size:23px;font-weight:900;letter-spacing:3px;color:white;text-decoration:none}
+.logo span{color:var(--light)}
+.back{font-size:13px;color:var(--light);text-decoration:none}
+.container{width:min(1250px,94%);margin:32px auto 60px}
+.heading{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;margin-bottom:25px}
+.heading h1{font-size:29px;margin-bottom:8px}
+.heading p{font-size:13px;color:var(--muted);line-height:1.6}
+.btn{border:0;border-radius:8px;padding:11px 15px;background:var(--medium);color:white;font-size:12px;font-weight:bold;cursor:pointer}
+.btn:hover{filter:brightness(1.15)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-outline{background:rgba(179,207,229,.08);border:1px solid var(--border);color:var(--light)}
+.btn-danger{background:rgba(255,100,100,.13);border:1px solid rgba(255,100,100,.3);color:var(--red)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:22px}
+.stat{padding:19px;border:1px solid var(--border);border-radius:13px;background:var(--panel)}
+.stat-label{font-size:12px;color:var(--muted);margin-bottom:12px}
+.stat-value{font-size:27px;font-weight:800}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.search,.select{padding:12px 14px;border:1px solid var(--border);border-radius:9px;outline:none;color:var(--white);background:rgba(5,15,30,.55);font-size:13px}
+.search{flex:1;min-width:200px}
+.select{min-width:155px;background:#102947}
+.select option{background:#102947}
+.panel{border:1px solid var(--border);border-radius:14px;background:var(--panel);overflow:hidden}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:19px 20px;border-bottom:1px solid var(--border)}
+.panel-head h2{font-size:17px}
+.panel-head span{font-size:12px;color:var(--muted)}
+.website-list{display:flex;flex-direction:column}
+.website{display:flex;align-items:center;gap:16px;padding:17px 20px;border-bottom:1px solid var(--border)}
+.website:last-child{border-bottom:0}
+.logo-preview{width:65px;height:65px;flex-shrink:0;border-radius:11px;border:1px solid var(--border);background:rgba(179,207,229,.06);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.logo-preview img{width:100%;height:100%;object-fit:contain}
+.logo-placeholder{font-size:23px;color:var(--light);font-weight:bold}
+.website-info{flex:1;min-width:0}
+.website-name{font-size:15px;font-weight:bold;margin-bottom:6px;overflow-wrap:anywhere}
+.website-description{font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:7px;overflow-wrap:anywhere}
+.website-meta{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted)}
+.website-side{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.status{padding:6px 10px;border-radius:20px;font-size:10px;font-weight:bold}
+.status.published{color:var(--green);background:rgba(81,214,160,.1)}
+.status.unpublished{color:var(--orange);background:rgba(255,202,117,.1)}
+.actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.small-btn{padding:8px 10px;border-radius:7px;border:1px solid var(--border);color:var(--light);background:rgba(179,207,229,.06);cursor:pointer;font-size:11px}
+.small-btn:hover{background:rgba(179,207,229,.15)}
+.small-btn.delete{color:var(--red);border-color:rgba(255,100,100,.2)}
+.empty{padding:55px 15px;text-align:center;color:var(--muted);font-size:13px}
+.message{display:none;padding:13px 15px;border-radius:9px;margin-bottom:17px;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.message.error{display:block;color:var(--red);background:rgba(255,100,100,.1);border:1px solid rgba(255,100,100,.2)}
+.message.success{display:block;color:var(--green);background:rgba(81,214,160,.1);border:1px solid rgba(81,214,160,.2)}
+.modal-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:20;padding:20px;overflow:auto;align-items:center;justify-content:center}
+.modal{width:min(620px,100%);background:#10233e;border:1px solid var(--border);border-radius:15px;padding:23px;max-height:92vh;overflow:auto}
+.modal h2{font-size:20px;margin-bottom:20px}
+.field{margin-bottom:15px}
+.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:7px}
+.field input,.field select,.field textarea{width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;background:#091a30;color:var(--white);outline:none;font-size:13px}
+.field textarea{min-height:95px;resize:vertical;line-height:1.5}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--medium)}
+.check-row{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--light)}
+.check-row input{accent-color:var(--medium);width:16px;height:16px}
+.form-hint{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.5}
+.modal-actions{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap;margin-top:20px}
+.footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
+.loading{text-align:center;padding:65px 15px;color:var(--light)}
+@media(max-width:750px){
+ .stats{grid-template-columns:repeat(2,1fr);gap:9px}
+ .stat{padding:14px}.stat-value{font-size:23px}
+ .heading h1{font-size:25px}
+ .toolbar{flex-direction:column}
+ .search,.select{width:100%}
+ .website{align-items:flex-start;flex-wrap:wrap}
+ .website-info{min-width:calc(100% - 85px)}
+ .website-side{width:100%;align-items:flex-start;padding-left:81px}
+ .actions{justify-content:flex-start}
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+ <a href="admin-dashboard.html" class="logo">ECHO<span>X</span></a>
+ <a href="admin-dashboard.html" class="back">← Dashboard</a>
+</header>
+
+<main class="container">
+ <div id="loading" class="loading">Verifying administrator access...</div>
+
+ <div id="content" style="display:none">
+  <div class="heading">
+   <div>
+    <h1>Website Management</h1>
+    <p>Manage ECHOX portfolio websites and their public visibility.</p>
+   </div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button class="btn btn-outline" id="refreshBtn">↻ Refresh</button>
+    <button class="btn" id="addBtn">+ Add Website</button>
+   </div>
+  </div>
+
+  <div id="message" class="message"></div>
+
+  <div class="stats">
+   <div class="stat"><div class="stat-label">Total Websites</div><div class="stat-value" id="total">0</div></div>
+   <div class="stat"><div class="stat-label">Published</div><div class="stat-value" id="published">0</div></div>
+   <div class="stat"><div class="stat-label">Unpublished</div><div class="stat-value" id="unpublished">0</div></div>
+   <div class="stat"><div class="stat-label">Categories</div><div class="stat-value" id="categories">0</div></div>
+  </div>
+
+  <div class="toolbar">
+   <input class="search" id="search" placeholder="Search website name, category or description...">
+   <select class="select" id="filter">
+    <option value="all">All websites</option>
+    <option value="published">Published only</option>
+    <option value="unpublished">Unpublished only</option>
+   </select>
+   <select class="select" id="categoryFilter">
+    <option value="all">All categories</option>
+   </select>
+  </div>
+
+  <section class="panel">
+   <div class="panel-head">
+    <h2>Portfolio Websites</h2>
+    <span id="resultCount">0 websites</span>
+   </div>
+   <div class="website-list" id="websiteList">
+    <div class="empty">Loading websites...</div>
+   </div>
+  </section>
+ </div>
+</main>
+
+<div class="modal-backdrop" id="modalBackdrop">
+ <div class="modal">
+  <h2 id="modalTitle">Add Website</h2>
+
+  <form id="websiteForm">
+   <input type="hidden" id="websiteId">
+
+   <div class="field">
+    <label for="name">Website Name *</label>
+    <input id="name" required maxlength="150" placeholder="Example: CHRONOVA">
+   </div>
+
+   <div class="field">
+    <label for="websiteUrl">Website URL *</label>
+    <input id="websiteUrl" type="url" required placeholder="https://example.com">
+   </div>
+
+   <div class="field">
+    <label for="websiteType">Website Type *</label>
+    <input id="websiteType" required maxlength="100" placeholder="Example: E-commerce">
+   </div>
+
+   <div class="field">
+    <label for="category">Category</label>
+    <input id="category" maxlength="100" placeholder="Example: Fashion, Technology, Business">
+   </div>
+
+   <div class="field">
+    <label for="description">Description</label>
+    <textarea id="description" maxlength="2000" placeholder="Describe this website..."></textarea>
+   </div>
+
+   <div class="field">
+    <label for="logoUrl">Logo Image URL</label>
+    <input id="logoUrl" type="url" placeholder="https://example.com/logo.png">
+    <div class="form-hint">Enter a publicly accessible image URL. This does not upload files to Supabase Storage.</div>
+   </div>
+
+   <div class="field">
+    <label for="displayOrder">Display Order *</label>
+    <input id="displayOrder" type="number" min="0" step="1" value="0" required>
+    <div class="form-hint">Lower numbers appear first on the public demos page.</div>
+   </div>
+
+   <div class="field">
+    <label class="check-row">
+     <input type="checkbox" id="isPublished">
+     Publish this website on the public portfolio
+    </label>
+   </div>
+
+   <div class="modal-actions">
+    <button type="button" class="btn btn-outline" id="cancelBtn">Cancel</button>
+    <button type="submit" class="btn" id="saveBtn">Save Website</button>
+   </div>
+  </form>
+ </div>
+</div>
+
+<footer class="footer">© <span id="year"></span> ECHOX. All rights reserved.</footer>
+
+<script>
+"use strict";
+
+const SUPABASE_URL="https://qpbwoeomaqhmbuvgfmwu.supabase.co";
+const SUPABASE_KEY="sb_publishable_oJSarwuE35OUNOOz71FPPg_uc_GcfRg";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let websites=[];
+let currentUserId=null;
+let authReady=false;
+let redirecting=false;
+let authCheckPromise=null;
+
+const $=id=>document.getElementById(id);
+$("year").textContent=new Date().getFullYear();
+
+function esc(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[c]);
+}
+
+function showMessage(text,type){
+ $("message").textContent=text;
+ $("message").className="message "+type;
+}
+
+function clearMessage(){
+ $("message").textContent="";
+ $("message").className="message";
+}
+
+function validUrl(value,required=false){
+ if(!value)return !required;
+ try{
+  const u=new URL(value);
+  return u.protocol==="https:"||u.protocol==="http:";
+ }catch{return false;}
+}
+
+/* ADMIN AUTHENTICATION */
+
+function redirectToLogin(message){
+ if(redirecting)return;
+ redirecting=true;
+ authReady=false;
+ document.body.classList.remove("auth-ready");
+
+ if(message)console.warn(message);
+ location.replace("admin-login.html");
+}
+
+async function checkAdminAccess(expectedUserId=null){
+ const {data:{session},error:sessionError}=await db.auth.getSession();
+
+ if(sessionError)throw sessionError;
+
+ if(!session||!session.user){
+  redirectToLogin("Administrator session not found.");
+  return null;
+ }
+
+ const {data:{user},error:userError}=await db.auth.getUser();
+
+ if(userError||!user||user.id!==session.user.id){
+  redirectToLogin("Unable to verify authenticated user.");
+  return null;
+ }
+
+ if(expectedUserId&&user.id!==expectedUserId){
+  redirectToLogin("The authenticated account has changed.");
+  return null;
+ }
+
+ const {data:allowed,error:roleError}=await db.rpc("has_role",{
+  required_roles:["owner","admin","support"]
+ });
+
+ if(roleError)throw roleError;
+
+ if(allowed!==true){
+  redirectToLogin("Administrator access required.");
+  return null;
+ }
+
+ currentUserId=user.id;
+ return user;
+}
+
+async function ensureAdminSession(){
+ if(redirecting||!authReady)return false;
+
+ try{
+  const user=await checkAdminAccess(currentUserId);
+  return !!user&&!redirecting;
+ }catch(error){
+  console.error("Admin verification failed:",error);
+  showMessage("Could not verify administrator permissions. Please refresh or sign in again.","error");
+  return false;
+ }
+}
+
+async function verifyAdmin(){
+ try{
+  const user=await checkAdminAccess();
+
+  if(!user||redirecting)return;
+
+  authReady=true;
+  document.body.classList.add("auth-ready");
+  $("loading").style.display="none";
+  $("content").style.display="block";
+
+  await loadWebsites();
+
+ }catch(error){
+  console.error("Admin authentication error:",error);
+  $("loading").textContent="Unable to verify administrator access. Please refresh or sign in again.";
+ }
+}
+
+/* Detect sign-out and account changes */
+
+db.auth.onAuthStateChange((event,session)=>{
+ if(!authReady)return;
+
+ if(event==="SIGNED_OUT"||!session||!session.user){
+  redirectToLogin("Administrator signed out.");
+  return;
+ }
+
+ if(currentUserId&&session.user.id!==currentUserId){
+  redirectToLogin("Account changed. Please sign in again.");
+ }
+});
+
+/* LOAD WEBSITES */
+
+async function loadWebsites(){
+ if(!await ensureAdminSession())return;
+
+ clearMessage();
+ $("websiteList").innerHTML='<div class="empty">Loading websites...</div>';
+ $("refreshBtn").disabled=true;
+
+ try{
+  if(!await ensureAdminSession())return;
+
+  const {data,error}=await db
+   .from("websites")
+   .select("id,name,website_url,website_type,description,logo_url,category,is_published,display_order,created_at,updated_at")
+   .order("display_order",{ascending:true})
+   .order("created_at",{ascending:false})
+   .limit(2000);
+
+  if(error)throw error;
+
+  if(!await ensureAdminSession())return;
+
+  websites=data||[];
+  updateStats();
+  updateCategoryFilter();
+  renderWebsites();
+
+ }catch(error){
+  console.error(error);
+  $("websiteList").innerHTML='<div class="empty">Unable to load websites.</div>';
+  showMessage("Could not load websites: "+error.message,"error");
+ }finally{
+  $("refreshBtn").disabled=false;
+ }
+}
+
+/* STATISTICS */
+
+function updateStats(){
+ $("total").textContent=websites.length;
+ $("published").textContent=websites.filter(w=>w.is_published).length;
+ $("unpublished").textContent=websites.filter(w=>!w.is_published).length;
+ $("categories").textContent=new Set(
+  websites.map(w=>(w.category||"").trim()).filter(Boolean)
+ ).size;
+}
+
+/* CATEGORY FILTER */
+
+function updateCategoryFilter(){
+ const select=$("categoryFilter");
+ const current=select.value;
+
+ const categories=[...new Set(
+  websites.map(w=>(w.category||"").trim()).filter(Boolean)
+ )].sort((a,b)=>a.localeCompare(b));
+
+ select.innerHTML='<option value="all">All categories</option>';
+
+ categories.forEach(category=>{
+  const option=document.createElement("option");
+  option.value=category;
+  option.textContent=category;
+  select.appendChild(option);
+ });
+
+ if(categories.includes(current))select.value=current;
+}
+
+/* FILTERS */
+
+function filteredWebsites(){
+ const q=$("search").value.trim().toLowerCase();
+ const filter=$("filter").value;
+ const category=$("categoryFilter").value;
+
+ return websites.filter(w=>{
+  if(filter==="published"&&!w.is_published)return false;
+  if(filter==="unpublished"&&w.is_published)return false;
+  if(category!=="all"&&(w.category||"")!==category)return false;
+
+  if(q){
+   const text=[
+    w.name,w.website_url,w.website_type,w.description,w.category
+   ].join(" ").toLowerCase();
+
+   if(!text.includes(q))return false;
+  }
+
+  return true;
+ });
+}
+
+/* RENDER */
+
+function renderWebsites(){
+ const list=filteredWebsites();
+ $("resultCount").textContent=list.length+" websites";
+
+ if(!list.length){
+  $("websiteList").innerHTML='<div class="empty">No websites found.</div>';
+  return;
+ }
+
+ $("websiteList").innerHTML=list.map(w=>{
+  const logo=validUrl(w.logo_url)?`
+   <img src="${esc(w.logo_url)}" alt="${esc(w.name)} logo"
+    onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+   <span class="logo-placeholder" style="display:none">W</span>
+  `:`<span class="logo-placeholder">W</span>`;
+
+  return `
+   <article class="website">
+    <div class="logo-preview">${logo}</div>
+    <div class="website-info">
+     <div class="website-name">${esc(w.name)}</div>
+     <div class="website-description">${esc(w.description||"No description added.")}</div>
+     <div class="website-meta">
+      <span>${esc(w.website_type)}</span>
+      <span>${esc(w.category||"Uncategorised")}</span>
+      <span>Order: ${esc(w.display_order)}</span>
+     </div>
+    </div>
+    <div class="website-side">
+     <span class="status ${w.is_published?"published":"unpublished"}">
+      ${w.is_published?"Published":"Unpublished"}
+     </span>
+     <div class="actions">
+      <a class="small-btn" href="${esc(w.website_url)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Visit ↗</a>
+      <button class="small-btn" data-edit="${esc(w.id)}">Edit</button>
+      <button class="small-btn" data-toggle="${esc(w.id)}">${w.is_published?"Unpublish":"Publish"}</button>
+      <button class="small-btn delete" data-delete="${esc(w.id)}">Delete</button>
+     </div>
+    </div>
+   </article>
+  `;
+ }).join("");
+}
+
+/* OPEN ADD / EDIT FORM */
+
+async function openAdd(){
+ if(!await ensureAdminSession())return;
+
+ $("websiteForm").reset();
+ $("websiteId").value="";
+ $("displayOrder").value="0";
+ $("modalTitle").textContent="Add Website";
+ $("saveBtn").textContent="Save Website";
+ $("modalBackdrop").style.display="flex";
+}
+
+async function openEdit(id){
+ if(!await ensureAdminSession())return;
+
+ const w=websites.find(item=>item.id===id);
+ if(!w)return;
+
+ $("websiteId").value=w.id;
+ $("name").value=w.name||"";
+ $("websiteUrl").value=w.website_url||"";
+ $("websiteType").value=w.website_type||"";
+ $("category").value=w.category||"";
+ $("description").value=w.description||"";
+ $("logoUrl").value=w.logo_url||"";
+ $("displayOrder").value=w.display_order??0;
+ $("isPublished").checked=!!w.is_published;
+
+ $("modalTitle").textContent="Edit Website";
+ $("saveBtn").textContent="Update Website";
+ $("modalBackdrop").style.display="flex";
+}
+
+function closeModal(){
+ $("modalBackdrop").style.display="none";
+}
+
+/* SAVE WEBSITE */
+
+async function saveWebsite(event){
+ event.preventDefault();
+ clearMessage();
+
+ if(!await ensureAdminSession())return;
+
+ const id=$("websiteId").value;
+ const name=$("name").value.trim();
+ const websiteUrl=$("websiteUrl").value.trim();
+ const websiteType=$("websiteType").value.trim();
+ const category=$("category").value.trim();
+ const description=$("description").value.trim();
+ const logoUrl=$("logoUrl").value.trim();
+ const displayOrder=Number($("displayOrder").value);
+ const isPublished=$("isPublished").checked;
+
+ if(!name||!websiteUrl||!websiteType){
+  alert("Please complete all required fields.");
+  return;
+ }
+
+ if(!validUrl(websiteUrl,true)){
+  alert("Please enter a valid HTTP or HTTPS website URL.");
+  return;
+ }
+
+ if(logoUrl&&!validUrl(logoUrl,true)){
+  alert("Please enter a valid HTTP or HTTPS logo URL.");
+  return;
+ }
+
+ if(!Number.isSafeInteger(displayOrder)||displayOrder<0){
+  alert("Display order must be a non-negative whole number.");
+  return;
+ }
+
+ const payload={
+  name,website_url:websiteUrl,website_type:websiteType,
+  description:description||null,
+  logo_url:logoUrl||null,
+  category:category||null,
+  is_published:isPublished,
+  display_order:displayOrder,
+  updated_at:new Date().toISOString()
+ };
+
+ const button=$("saveBtn");
+ button.disabled=true;
+ button.textContent="Saving...";
+
+ try{
+  if(!await ensureAdminSession())return;
+
+  let result;
+
+  if(id){
+   result=await db.from("websites")
+    .update(payload)
+    .eq("id",id)
+    .select("id");
+  }else{
+   result=await db.from("websites")
+    .insert(payload)
+    .select("id");
+  }
+
+  if(result.error)throw result.error;
+
+  if(!result.data||result.data.length===0){
+   throw new Error("No website was saved. Check your admin RLS permissions.");
+  }
+
+  closeModal();
+  await loadWebsites();
+  showMessage(id?"Website updated successfully.":"Website added successfully.","success");
+
+ }catch(error){
+  console.error(error);
+  alert("Could not save website: "+error.message);
+ }finally{
+  button.disabled=false;
+  button.textContent=id?"Update Website":"Save Website";
+ }
+}
+
+/* PUBLISH / UNPUBLISH */
+
+async function togglePublish(id){
+ if(!await ensureAdminSession())return;
+
+ const w=websites.find(item=>item.id===id);
+ if(!w)return;
+
+ const action=w.is_published?"unpublish":"publish";
+
+ if(!confirm("Are you sure you want to "+action+" "+w.name+"?"))return;
+
+ try{
+  if(!await ensureAdminSession())return;
+
+  const {data,error}=await db.from("websites")
+   .update({
+    is_published:!w.is_published,
+    updated_at:new Date().toISOString()
+   })
+   .eq("id",id)
+   .select("id");
+
+  if(error)throw error;
+
+  if(!data||data.length===0){
+   throw new Error("No website was updated. Check admin RLS permissions.");
+  }
+
+  await loadWebsites();
+  showMessage("Website "+(w.is_published?"unpublished":"published")+" successfully.","success");
+
+ }catch(error){
+  console.error(error);
+  showMessage("Unable to change publishing status: "+error.message,"error");
+ }
+}
+
+/* DELETE WEBSITE */
+
+async function deleteWebsite(id){
+ if(!await ensureAdminSession())return;
+
+ const w=websites.find(item=>item.id===id);
+ if(!w)return;
+
+ if(!confirm(
+  "Delete '"+w.name+"' permanently?\n\nThis action cannot be undone."
+ ))return;
+
+ try{
+  if(!await ensureAdminSession())return;
+
+  const {data,error}=await db.from("websites")
+   .delete()
+   .eq("id",id)
+   .select("id");
+
+  if(error)throw error;
+
+  if(!data||data.length===0){
+   throw new Error("No website was deleted. Check admin RLS DELETE permissions.");
+  }
+
+  await loadWebsites();
+  showMessage("Website deleted successfully.","success");
+
+ }catch(error){
+  console.error(error);
+  showMessage("Unable to delete website: "+error.message,"error");
+ }
+}
+
+/* EVENTS */
+
+$("addBtn").addEventListener("click",openAdd);
+$("cancelBtn").addEventListener("click",closeModal);
+$("websiteForm").addEventListener("submit",saveWebsite);
+$("refreshBtn").addEventListener("click",loadWebsites);
+$("search").addEventListener("input",renderWebsites);
+$("filter").addEventListener("change",renderWebsites);
+$("categoryFilter").addEventListener("change",renderWebsites);
+
+$("websiteList").addEventListener("click",event=>{
+ const edit=event.target.closest("[data-edit]");
+ const toggle=event.target.closest("[data-toggle]");
+ const del=event.target.closest("[data-delete]");
+
+ if(edit)openEdit(edit.dataset.edit);
+ if(toggle)togglePublish(toggle.dataset.toggle);
+ if(del)deleteWebsite(del.dataset.delete);
+});
+
+$("modalBackdrop").addEventListener("click",event=>{
+ if(event.target===$("modalBackdrop"))closeModal();
+});
+
+verifyAdmin();
+</script>
+</body>
+</html>

@@ -1,0 +1,1486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0A1931">
+<title>Upcoming Features | ECHOX Admin</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+    --navy:#0A1931;
+    --blue:#1A3D63;
+    --medium:#4A7FA7;
+    --light:#B3CFE5;
+    --white:#F6FAFD;
+    --muted:#91A8BC;
+    --green:#36C98F;
+    --red:#FF647C;
+    --yellow:#F5C66A;
+    --panel:rgba(26,61,99,.38);
+    --border:rgba(179,207,229,.13);
+}
+
+* {
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+}
+
+body {
+    min-height:100vh;
+    background:
+        radial-gradient(circle at 50% 40%,rgba(74,127,167,.16),transparent 38%),
+        linear-gradient(145deg,#071326,var(--navy),#102947);
+    color:var(--white);
+    font-family:Arial,Helvetica,sans-serif;
+    visibility:hidden;
+}
+
+body.admin-ready {
+    visibility:visible;
+}
+
+button,input,select,textarea {
+    font:inherit;
+}
+
+button {
+    cursor:pointer;
+}
+
+button:disabled {
+    opacity:.6;
+    cursor:not-allowed;
+}
+
+.layout {
+    display:flex;
+    min-height:100vh;
+}
+
+.sidebar {
+    width:245px;
+    flex-shrink:0;
+    padding:25px 17px;
+    background:rgba(5,17,36,.88);
+    border-right:1px solid var(--border);
+    position:fixed;
+    inset:0 auto 0 0;
+    z-index:20;
+    overflow-y:auto;
+}
+
+.brand {
+    padding:5px 12px 30px;
+    font-size:25px;
+    font-weight:900;
+    letter-spacing:3px;
+}
+
+.brand span {
+    color:var(--light);
+}
+
+.sidebar-label {
+    color:var(--muted);
+    font-size:10px;
+    letter-spacing:2px;
+    font-weight:bold;
+    margin:20px 12px 10px;
+}
+
+.nav-link {
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:12px 13px;
+    margin:5px 0;
+    color:var(--muted);
+    text-decoration:none;
+    font-size:13px;
+    border-radius:9px;
+    transition:.2s;
+}
+
+.nav-link:hover,
+.nav-link.active {
+    background:rgba(74,127,167,.2);
+    color:var(--white);
+}
+
+.nav-link.active {
+    border-left:3px solid var(--light);
+}
+
+.main {
+    width:calc(100% - 245px);
+    margin-left:245px;
+    padding:30px;
+    min-width:0;
+}
+
+.topbar {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:15px;
+    margin-bottom:30px;
+}
+
+.topbar h1 {
+    font-size:25px;
+    margin-bottom:7px;
+}
+
+.topbar p {
+    color:var(--muted);
+    font-size:13px;
+}
+
+.admin-info {
+    font-size:12px;
+    color:var(--light);
+    text-align:right;
+    overflow-wrap:anywhere;
+}
+
+.menu-btn {
+    display:none;
+    background:var(--blue);
+    border:1px solid var(--border);
+    color:white;
+    border-radius:8px;
+    padding:9px 12px;
+}
+
+.stats {
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:15px;
+    margin-bottom:25px;
+}
+
+.stat-card {
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:13px;
+    padding:19px;
+}
+
+.stat-card small {
+    color:var(--muted);
+    font-size:11px;
+}
+
+.stat-card h2 {
+    font-size:27px;
+    margin-top:10px;
+}
+
+.panel {
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:22px;
+    margin-bottom:22px;
+}
+
+.panel-heading {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+    margin-bottom:18px;
+}
+
+.panel-heading h2 {
+    font-size:17px;
+}
+
+.primary-btn,
+.secondary-btn,
+.danger-btn {
+    border:0;
+    padding:11px 16px;
+    border-radius:8px;
+    font-weight:bold;
+    font-size:12px;
+}
+
+.primary-btn {
+    background:var(--light);
+    color:var(--navy);
+}
+
+.primary-btn:hover {
+    background:white;
+}
+
+.secondary-btn {
+    background:rgba(179,207,229,.13);
+    color:var(--white);
+    border:1px solid var(--border);
+}
+
+.danger-btn {
+    background:rgba(255,100,124,.13);
+    color:#FF91A2;
+    border:1px solid rgba(255,100,124,.25);
+}
+
+.filters {
+    display:grid;
+    grid-template-columns:1fr 190px 170px;
+    gap:12px;
+    margin-bottom:18px;
+}
+
+.field {
+    width:100%;
+    background:rgba(5,17,36,.65);
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:12px;
+    color:var(--white);
+    outline:none;
+    font-size:13px;
+}
+
+.field:focus {
+    border-color:var(--medium);
+}
+
+.field::placeholder {
+    color:#7891A9;
+}
+
+select option {
+    background:var(--navy);
+    color:white;
+}
+
+.table-wrap {
+    width:100%;
+    overflow-x:auto;
+}
+
+table {
+    width:100%;
+    border-collapse:collapse;
+    min-width:750px;
+}
+
+th {
+    text-align:left;
+    padding:13px 12px;
+    color:var(--muted);
+    font-size:10px;
+    letter-spacing:1px;
+    border-bottom:1px solid var(--border);
+}
+
+td {
+    padding:15px 12px;
+    border-bottom:1px solid var(--border);
+    font-size:12px;
+    vertical-align:middle;
+}
+
+.feature-title {
+    font-weight:bold;
+    font-size:13px;
+    margin-bottom:5px;
+}
+
+.feature-description {
+    color:var(--muted);
+    max-width:260px;
+    line-height:1.5;
+}
+
+.status {
+    display:inline-block;
+    padding:6px 9px;
+    border-radius:20px;
+    font-size:10px;
+    font-weight:bold;
+    background:rgba(179,207,229,.12);
+    color:var(--light);
+}
+
+.status.planned {
+    color:var(--yellow);
+    background:rgba(245,198,106,.1);
+}
+
+.status.in-development {
+    color:#80C4FF;
+    background:rgba(74,127,167,.18);
+}
+
+.status.coming-soon {
+    color:#C4A6FF;
+    background:rgba(150,110,220,.16);
+}
+
+.status.launched {
+    color:var(--green);
+    background:rgba(54,201,143,.12);
+}
+
+.published {
+    color:var(--green);
+}
+
+.unpublished {
+    color:var(--red);
+}
+
+.actions {
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+}
+
+.action-btn {
+    padding:7px 9px;
+    border-radius:6px;
+    border:1px solid var(--border);
+    color:var(--white);
+    background:rgba(179,207,229,.1);
+    font-size:10px;
+}
+
+.action-btn:hover {
+    background:rgba(179,207,229,.22);
+}
+
+.action-btn.delete {
+    color:#FF91A2;
+}
+
+.empty {
+    text-align:center;
+    padding:35px 15px;
+    color:var(--muted);
+    font-size:13px;
+    line-height:1.7;
+}
+
+.modal-backdrop {
+    display:none;
+    position:fixed;
+    inset:0;
+    z-index:50;
+    background:rgba(0,0,0,.7);
+    padding:20px;
+    align-items:center;
+    justify-content:center;
+    overflow-y:auto;
+}
+
+.modal-backdrop.show {
+    display:flex;
+}
+
+.modal {
+    width:100%;
+    max-width:540px;
+    background:#102947;
+    border:1px solid var(--border);
+    border-radius:15px;
+    padding:24px;
+    margin:auto;
+}
+
+.modal-header {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:22px;
+}
+
+.modal-header h2 {
+    font-size:19px;
+}
+
+.close-btn {
+    border:0;
+    background:transparent;
+    color:var(--muted);
+    font-size:24px;
+}
+
+.form-group {
+    margin-bottom:15px;
+}
+
+.form-group label {
+    display:block;
+    font-size:11px;
+    color:var(--light);
+    margin-bottom:7px;
+}
+
+textarea.field {
+    min-height:100px;
+    resize:vertical;
+}
+
+.form-grid {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+}
+
+.checkbox-row {
+    display:flex;
+    align-items:center;
+    gap:9px;
+    color:var(--light);
+    font-size:12px;
+    margin:15px 0;
+}
+
+.checkbox-row input {
+    accent-color:var(--medium);
+    width:16px;
+    height:16px;
+}
+
+.modal-actions {
+    display:flex;
+    justify-content:flex-end;
+    gap:10px;
+    margin-top:20px;
+}
+
+.message {
+    display:none;
+    padding:12px 14px;
+    border-radius:8px;
+    margin-bottom:15px;
+    font-size:12px;
+    line-height:1.5;
+}
+
+.message.show {
+    display:block;
+}
+
+.message.error {
+    color:#FF91A2;
+    background:rgba(255,100,124,.1);
+}
+
+.message.success {
+    color:#7DE3B5;
+    background:rgba(54,201,143,.1);
+}
+
+.loading {
+    text-align:center;
+    color:var(--muted);
+    padding:30px;
+    font-size:13px;
+}
+
+@media(max-width:950px) {
+    .stats {
+        grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+}
+
+@media(max-width:700px) {
+    .sidebar {
+        transform:translateX(-100%);
+        transition:.25s;
+    }
+
+    .sidebar.open {
+        transform:translateX(0);
+    }
+
+    .main {
+        margin-left:0;
+        width:100%;
+        padding:20px 14px;
+    }
+
+    .menu-btn {
+        display:block;
+    }
+
+    .topbar {
+        align-items:flex-start;
+    }
+
+    .topbar h1 {
+        font-size:20px;
+    }
+
+    .admin-info {
+        display:none;
+    }
+
+    .filters {
+        grid-template-columns:1fr;
+    }
+
+    .panel {
+        padding:15px;
+    }
+
+    .form-grid {
+        grid-template-columns:1fr;
+        gap:0;
+    }
+}
+
+@media(max-width:420px) {
+    .stats {
+        grid-template-columns:1fr 1fr;
+        gap:9px;
+    }
+
+    .stat-card {
+        padding:14px;
+    }
+
+    .stat-card h2 {
+        font-size:23px;
+    }
+
+    .panel-heading {
+        align-items:flex-start;
+        flex-direction:column;
+    }
+
+    .panel-heading button {
+        width:100%;
+    }
+
+    .modal {
+        padding:18px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="layout">
+
+<aside class="sidebar" id="sidebar">
+    <div class="brand">ECHO<span>X</span></div>
+
+    <div class="sidebar-label">MAIN MENU</div>
+    <a class="nav-link" href="admin-dashboard.html">▦ Dashboard</a>
+    <a class="nav-link" href="admin-users.html">♙ Users</a>
+    <a class="nav-link" href="admin-websites.html">▣ Websites</a>
+    <a class="nav-link active" href="admin-upcoming.html">◷ Upcoming Features</a>
+    <a class="nav-link" href="admin-projects.html">▤ Projects</a>
+    <a class="nav-link" href="admin-enquiries.html">✉ Enquiries</a>
+    <a class="nav-link" href="admin-messages.html">☏ Messages</a>
+    <a class="nav-link" href="admin-notifications.html">♢ Notifications</a>
+    <a class="nav-link" href="admin-analytics.html">▥ Analytics</a>
+
+    <div class="sidebar-label">SYSTEM</div>
+    <a class="nav-link" href="admin-settings.html">⚙ Settings</a>
+    <a class="nav-link" href="index.html">↗ View Website</a>
+</aside>
+
+<main class="main">
+
+    <header class="topbar">
+        <div style="display:flex;align-items:flex-start;gap:12px">
+            <button class="menu-btn" id="menuButton" aria-label="Toggle sidebar">☰</button>
+            <div>
+                <h1>Upcoming Features</h1>
+                <p>Manage features displayed on the ECHOX website.</p>
+            </div>
+        </div>
+        <div class="admin-info" id="adminEmail">Checking admin...</div>
+    </header>
+
+    <section class="stats">
+        <div class="stat-card">
+            <small>Total Features</small>
+            <h2 id="totalCount">0</h2>
+        </div>
+        <div class="stat-card">
+            <small>Published</small>
+            <h2 id="publishedCount">0</h2>
+        </div>
+        <div class="stat-card">
+            <small>In Development</small>
+            <h2 id="developmentCount">0</h2>
+        </div>
+        <div class="stat-card">
+            <small>Launched</small>
+            <h2 id="launchedCount">0</h2>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel-heading">
+            <h2>Feature Management</h2>
+            <button class="primary-btn" id="addFeatureButton">+ Add Feature</button>
+        </div>
+
+        <div class="filters">
+            <input
+                type="search"
+                class="field"
+                id="searchInput"
+                placeholder="Search features..."
+                aria-label="Search features"
+            >
+
+            <select class="field" id="statusFilter" aria-label="Filter by status">
+                <option value="">All statuses</option>
+                <option value="Planned">Planned</option>
+                <option value="In Development">In Development</option>
+                <option value="Coming Soon">Coming Soon</option>
+                <option value="Launched">Launched</option>
+            </select>
+
+            <select class="field" id="visibilityFilter" aria-label="Filter by visibility">
+                <option value="">All visibility</option>
+                <option value="published">Published</option>
+                <option value="unpublished">Unpublished</option>
+            </select>
+        </div>
+
+        <div id="tableContainer" class="loading">Loading upcoming features...</div>
+    </section>
+
+</main>
+</div>
+
+<!-- ADD / EDIT MODAL -->
+<div class="modal-backdrop" id="featureModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-header">
+            <h2 id="modalTitle">Add Upcoming Feature</h2>
+            <button class="close-btn" id="closeModalButton" type="button" aria-label="Close">×</button>
+        </div>
+
+        <div id="formMessage" class="message" role="status"></div>
+
+        <form id="featureForm">
+            <input type="hidden" id="featureId">
+
+            <div class="form-group">
+                <label for="featureTitle">Feature Title *</label>
+                <input
+                    class="field"
+                    id="featureTitle"
+                    type="text"
+                    maxlength="150"
+                    placeholder="Enter feature title"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="featureDescription">Description *</label>
+                <textarea
+                    class="field"
+                    id="featureDescription"
+                    maxlength="2000"
+                    placeholder="Describe the upcoming feature..."
+                    required
+                ></textarea>
+            </div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="featureCategory">Category</label>
+                    <input
+                        class="field"
+                        id="featureCategory"
+                        type="text"
+                        maxlength="80"
+                        value="Feature"
+                        placeholder="Feature"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="featureStatus">Status *</label>
+                    <select class="field" id="featureStatus" required>
+                        <option value="Planned">Planned</option>
+                        <option value="In Development">In Development</option>
+                        <option value="Coming Soon">Coming Soon</option>
+                        <option value="Launched">Launched</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="targetDate">Target Date</label>
+                    <input class="field" id="targetDate" type="date">
+                </div>
+
+                <div class="form-group">
+                    <label for="displayOrder">Display Order</label>
+                    <input
+                        class="field"
+                        id="displayOrder"
+                        type="number"
+                        min="0"
+                        step="1"
+                        value="0"
+                    >
+                </div>
+            </div>
+
+            <label class="checkbox-row">
+                <input type="checkbox" id="isPublished" checked>
+                Publish this feature on the website
+            </label>
+
+            <div class="modal-actions">
+                <button type="button" class="secondary-btn" id="cancelButton">Cancel</button>
+                <button type="submit" class="primary-btn" id="saveBtn">Save Feature</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+/* =====================================
+   SUPABASE CONFIGURATION
+===================================== */
+
+const SUPABASE_URL = "https://qpbwoeomaqhmbuvgfmwu.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_oJSarwuE35OUNOOz71FPPg_uc_GcfRg";
+
+const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+let currentUser = null;
+let features = [];
+let isSaving = false;
+let isAuthorised = false;
+let redirecting = false;
+
+/* =====================================
+   ELEMENTS
+===================================== */
+
+const sidebar = document.getElementById("sidebar");
+const featureModal = document.getElementById("featureModal");
+const featureForm = document.getElementById("featureForm");
+const saveBtn = document.getElementById("saveBtn");
+
+/* =====================================
+   AUTHENTICATION REDIRECT
+===================================== */
+
+function redirectToAdminLogin() {
+    if (redirecting) return;
+
+    redirecting = true;
+    isAuthorised = false;
+
+    document.body.classList.remove("admin-ready");
+
+    window.location.replace("admin-login.html");
+}
+
+/* =====================================
+   ADMIN AUTHENTICATION
+===================================== */
+
+async function checkAdminAccess() {
+    try {
+        const {
+            data: sessionData,
+            error: sessionError
+        } = await db.auth.getSession();
+
+        if (sessionError) {
+            console.error("Session check failed:", sessionError);
+            redirectToAdminLogin();
+            return false;
+        }
+
+        if (!sessionData.session || !sessionData.session.user) {
+            redirectToAdminLogin();
+            return false;
+        }
+
+        currentUser = sessionData.session.user;
+
+        const {
+            data: roleAllowed,
+            error: roleError
+        } = await db.rpc("has_role", {
+            required_roles: ["owner", "admin", "support"]
+        });
+
+        if (roleError) {
+            console.error("Admin role verification failed:", roleError);
+            redirectToAdminLogin();
+            return false;
+        }
+
+        if (roleAllowed !== true) {
+            alert("Access denied. Administrator permission is required.");
+
+            try {
+                await db.auth.signOut();
+            } catch (signOutError) {
+                console.error("Sign-out error:", signOutError);
+            }
+
+            redirectToAdminLogin();
+            return false;
+        }
+
+        document.getElementById("adminEmail").textContent =
+            currentUser.email || "Administrator";
+
+        isAuthorised = true;
+
+        document.body.classList.add("admin-ready");
+
+        return true;
+
+    } catch (error) {
+        console.error("Authentication error:", error);
+        redirectToAdminLogin();
+        return false;
+    }
+}
+
+/* =====================================
+   AUTH STATE CHANGES
+===================================== */
+
+db.auth.onAuthStateChange((event, session) => {
+    if (event === "SIGNED_OUT") {
+        redirectToAdminLogin();
+        return;
+    }
+
+    if (event === "USER_UPDATED" && session?.user) {
+        currentUser = session.user;
+
+        document.getElementById("adminEmail").textContent =
+            currentUser.email || "Administrator";
+    }
+
+    if (
+        event === "SIGNED_IN" &&
+        isAuthorised &&
+        session?.user &&
+        currentUser?.id !== session.user.id
+    ) {
+        redirectToAdminLogin();
+    }
+});
+
+/* =====================================
+   LOAD FEATURES
+===================================== */
+
+async function loadFeatures() {
+    if (!isAuthorised || !currentUser) return;
+
+    const container = document.getElementById("tableContainer");
+
+    container.innerHTML =
+        '<div class="loading">Loading upcoming features...</div>';
+
+    const { data, error } = await db
+        .from("upcoming_features")
+        .select(`
+            id,
+            title,
+            description,
+            category,
+            status,
+            target_date,
+            display_order,
+            is_published,
+            created_at,
+            updated_at
+        `)
+        .order("display_order", { ascending:true })
+        .order("created_at", { ascending:false });
+
+    if (error) {
+        console.error("Feature loading error:", error);
+
+        container.innerHTML =
+            '<div class="empty">Unable to load features: ' +
+            escapeHTML(error.message) +
+            '</div>';
+
+        return;
+    }
+
+    features = data || [];
+
+    updateStatistics();
+    renderFeatures();
+}
+
+/* =====================================
+   STATISTICS
+===================================== */
+
+function updateStatistics() {
+    document.getElementById("totalCount").textContent =
+        features.length;
+
+    document.getElementById("publishedCount").textContent =
+        features.filter(f => f.is_published).length;
+
+    document.getElementById("developmentCount").textContent =
+        features.filter(f => f.status === "In Development").length;
+
+    document.getElementById("launchedCount").textContent =
+        features.filter(f => f.status === "Launched").length;
+}
+
+/* =====================================
+   RENDER TABLE
+===================================== */
+
+function renderFeatures() {
+    const container = document.getElementById("tableContainer");
+
+    const search = document
+        .getElementById("searchInput")
+        .value.trim()
+        .toLowerCase();
+
+    const status = document.getElementById("statusFilter").value;
+    const visibility = document.getElementById("visibilityFilter").value;
+
+    const filtered = features.filter(feature => {
+        const matchesSearch =
+            (feature.title || "").toLowerCase().includes(search) ||
+            (feature.description || "").toLowerCase().includes(search) ||
+            (feature.category || "").toLowerCase().includes(search);
+
+        const matchesStatus =
+            !status || feature.status === status;
+
+        const matchesVisibility =
+            !visibility ||
+            (visibility === "published" && feature.is_published) ||
+            (visibility === "unpublished" && !feature.is_published);
+
+        return matchesSearch && matchesStatus && matchesVisibility;
+    });
+
+    if (!filtered.length) {
+        container.innerHTML =
+            '<div class="empty">No matching upcoming features found.</div>';
+        return;
+    }
+
+    const rows = filtered.map(feature => {
+        const statusClass = getStatusClass(feature.status);
+
+        return `
+            <tr>
+                <td>
+                    <div class="feature-title">
+                        ${escapeHTML(feature.title)}
+                    </div>
+                    <div class="feature-description">
+                        ${escapeHTML(feature.description)}
+                    </div>
+                </td>
+
+                <td>${escapeHTML(feature.category || "Feature")}</td>
+
+                <td>
+                    <span class="status ${statusClass}">
+                        ${escapeHTML(feature.status)}
+                    </span>
+                </td>
+
+                <td>${formatDate(feature.target_date)}</td>
+
+                <td>
+                    <span class="${feature.is_published ? "published" : "unpublished"}">
+                        ${feature.is_published ? "Published" : "Hidden"}
+                    </span>
+                </td>
+
+                <td>${Number(feature.display_order) || 0}</td>
+
+                <td>
+                    <div class="actions">
+                        <button
+                            class="action-btn"
+                            data-action="edit"
+                            data-id="${escapeHTML(feature.id)}"
+                        >Edit</button>
+
+                        <button
+                            class="action-btn"
+                            data-action="toggle"
+                            data-id="${escapeHTML(feature.id)}"
+                        >${feature.is_published ? "Unpublish" : "Publish"}</button>
+
+                        <button
+                            class="action-btn delete"
+                            data-action="delete"
+                            data-id="${escapeHTML(feature.id)}"
+                        >Delete</button>
+                    </div>
+                </td>
+            </tr>
+        `;
+    }).join("");
+
+    container.innerHTML = `
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>FEATURE</th>
+                        <th>CATEGORY</th>
+                        <th>STATUS</th>
+                        <th>TARGET DATE</th>
+                        <th>VISIBILITY</th>
+                        <th>ORDER</th>
+                        <th>ACTIONS</th>
+                    </tr>
+                </thead>
+                <tbody>${rows}</tbody>
+            </table>
+        </div>
+    `;
+}
+
+/* =====================================
+   TABLE ACTIONS
+===================================== */
+
+document.getElementById("tableContainer").addEventListener(
+    "click",
+    event => {
+        const button = event.target.closest("button[data-action]");
+
+        if (!button) return;
+
+        const id = button.dataset.id;
+        const action = button.dataset.action;
+
+        if (action === "edit") {
+            editFeature(id);
+        } else if (action === "toggle") {
+            togglePublish(id);
+        } else if (action === "delete") {
+            deleteFeature(id);
+        }
+    }
+);
+
+/* =====================================
+   ADD FEATURE
+===================================== */
+
+function openAddModal() {
+    if (!isAuthorised) return;
+
+    featureForm.reset();
+
+    document.getElementById("featureId").value = "";
+    document.getElementById("modalTitle").textContent =
+        "Add Upcoming Feature";
+
+    document.getElementById("featureCategory").value = "Feature";
+    document.getElementById("featureStatus").value = "Planned";
+    document.getElementById("displayOrder").value = "0";
+    document.getElementById("isPublished").checked = true;
+
+    clearFormMessage();
+
+    saveBtn.textContent = "Save Feature";
+    saveBtn.disabled = false;
+
+    featureModal.classList.add("show");
+
+    document.getElementById("featureTitle").focus();
+}
+
+/* =====================================
+   EDIT FEATURE
+===================================== */
+
+function editFeature(id) {
+    if (!isAuthorised) return;
+
+    const feature = features.find(item => item.id === id);
+
+    if (!feature) {
+        alert("Feature not found.");
+        return;
+    }
+
+    document.getElementById("featureId").value = feature.id;
+    document.getElementById("featureTitle").value = feature.title || "";
+    document.getElementById("featureDescription").value =
+        feature.description || "";
+    document.getElementById("featureCategory").value =
+        feature.category || "Feature";
+    document.getElementById("featureStatus").value =
+        feature.status || "Planned";
+    document.getElementById("targetDate").value =
+        feature.target_date || "";
+    document.getElementById("displayOrder").value =
+        Number(feature.display_order) || 0;
+    document.getElementById("isPublished").checked =
+        !!feature.is_published;
+
+    document.getElementById("modalTitle").textContent =
+        "Edit Upcoming Feature";
+
+    saveBtn.textContent = "Update Feature";
+    saveBtn.disabled = false;
+
+    clearFormMessage();
+
+    featureModal.classList.add("show");
+
+    document.getElementById("featureTitle").focus();
+}
+
+/* =====================================
+   SAVE FEATURE
+===================================== */
+
+featureForm.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    if (isSaving || !isAuthorised || !currentUser) return;
+
+    const id = document.getElementById("featureId").value;
+
+    const title = document
+        .getElementById("featureTitle")
+        .value.trim();
+
+    const description = document
+        .getElementById("featureDescription")
+        .value.trim();
+
+    const category = document
+        .getElementById("featureCategory")
+        .value.trim() || "Feature";
+
+    const status = document.getElementById("featureStatus").value;
+
+    const targetDate =
+        document.getElementById("targetDate").value || null;
+
+    const displayOrder = Number(
+        document.getElementById("displayOrder").value
+    );
+
+    const isPublished =
+        document.getElementById("isPublished").checked;
+
+    if (!title || !description) {
+        showFormMessage(
+            "Please enter a title and description.",
+            "error"
+        );
+        return;
+    }
+
+    if (
+        !Number.isInteger(displayOrder) ||
+        displayOrder < 0
+    ) {
+        showFormMessage(
+            "Display order must be a whole number of 0 or greater.",
+            "error"
+        );
+        return;
+    }
+
+    const payload = {
+        title,
+        description,
+        category,
+        status,
+        target_date: targetDate,
+        display_order: displayOrder,
+        is_published: isPublished,
+        updated_at: new Date().toISOString()
+    };
+
+    isSaving = true;
+    saveBtn.disabled = true;
+    saveBtn.textContent = "Saving...";
+
+    try {
+        let result;
+
+        if (id) {
+            result = await db
+                .from("upcoming_features")
+                .update(payload)
+                .eq("id", id)
+                .select("id");
+        } else {
+            payload.created_by = currentUser.id;
+
+            result = await db
+                .from("upcoming_features")
+                .insert(payload)
+                .select("id");
+        }
+
+        if (result.error) {
+            throw result.error;
+        }
+
+        if (!result.data || result.data.length === 0) {
+            throw new Error(
+                "No record was changed. Check your admin permissions and database policies."
+            );
+        }
+
+        closeModal();
+        await loadFeatures();
+
+    } catch (error) {
+        console.error("Feature save error:", error);
+
+        showFormMessage(
+            error.message || "Unable to save feature.",
+            "error"
+        );
+
+    } finally {
+        isSaving = false;
+        saveBtn.disabled = false;
+        saveBtn.textContent = id ? "Update Feature" : "Save Feature";
+    }
+});
+
+/* =====================================
+   PUBLISH / UNPUBLISH
+===================================== */
+
+async function togglePublish(id) {
+    if (!isAuthorised) return;
+
+    const feature = features.find(item => item.id === id);
+
+    if (!feature) return;
+
+    const newValue = !feature.is_published;
+    const action = newValue ? "publish" : "unpublish";
+
+    if (!confirm(`Are you sure you want to ${action} "${feature.title}"?`)) {
+        return;
+    }
+
+    const { data, error } = await db
+        .from("upcoming_features")
+        .update({
+            is_published: newValue,
+            updated_at: new Date().toISOString()
+        })
+        .eq("id", id)
+        .select("id");
+
+    if (error) {
+        console.error("Visibility update error:", error);
+        alert("Unable to update visibility: " + error.message);
+        return;
+    }
+
+    if (!data || !data.length) {
+        alert("No record was changed. Check your database permissions.");
+        return;
+    }
+
+    await loadFeatures();
+}
+
+/* =====================================
+   DELETE FEATURE
+===================================== */
+
+async function deleteFeature(id) {
+    if (!isAuthorised) return;
+
+    const feature = features.find(item => item.id === id);
+
+    if (!feature) return;
+
+    if (!confirm(
+        `Permanently delete "${feature.title}"? This action cannot be undone.`
+    )) {
+        return;
+    }
+
+    const { data, error } = await db
+        .from("upcoming_features")
+        .delete()
+        .eq("id", id)
+        .select("id");
+
+    if (error) {
+        console.error("Feature deletion error:", error);
+        alert("Unable to delete feature: " + error.message);
+        return;
+    }
+
+    if (!data || !data.length) {
+        alert("No record was deleted. Check your database permissions.");
+        return;
+    }
+
+    await loadFeatures();
+}
+
+/* =====================================
+   HELPERS
+===================================== */
+
+function getStatusClass(status) {
+    const classes = {
+        "Planned": "planned",
+        "In Development": "in-development",
+        "Coming Soon": "coming-soon",
+        "Launched": "launched"
+    };
+
+    return classes[status] || "";
+}
+
+function formatDate(date) {
+    if (!date) return "Not set";
+
+    const parsed = new Date(date + "T00:00:00");
+
+    if (isNaN(parsed.getTime())) return "Not set";
+
+    return parsed.toLocaleDateString("en-IN", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric"
+    });
+}
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
+}
+
+function showFormMessage(text, type) {
+    const box = document.getElementById("formMessage");
+
+    box.textContent = text;
+    box.className = "message show " + type;
+}
+
+function clearFormMessage() {
+    const box = document.getElementById("formMessage");
+
+    box.textContent = "";
+    box.className = "message";
+}
+
+function closeModal() {
+    featureModal.classList.remove("show");
+    clearFormMessage();
+}
+
+function toggleSidebar() {
+    sidebar.classList.toggle("open");
+}
+
+/* =====================================
+   EVENT LISTENERS
+===================================== */
+
+document.getElementById("addFeatureButton").addEventListener(
+    "click",
+    openAddModal
+);
+
+document.getElementById("closeModalButton").addEventListener(
+    "click",
+    closeModal
+);
+
+document.getElementById("cancelButton").addEventListener(
+    "click",
+    closeModal
+);
+
+document.getElementById("menuButton").addEventListener(
+    "click",
+    toggleSidebar
+);
+
+document.getElementById("searchInput").addEventListener(
+    "input",
+    renderFeatures
+);
+
+document.getElementById("statusFilter").addEventListener(
+    "change",
+    renderFeatures
+);
+
+document.getElementById("visibilityFilter").addEventListener(
+    "change",
+    renderFeatures
+);
+
+featureModal.addEventListener("click", event => {
+    if (event.target === featureModal) {
+        closeModal();
+    }
+});
+
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && featureModal.classList.contains("show")) {
+        closeModal();
+    }
+});
+
+/* =====================================
+   INITIALISE
+===================================== */
+
+async function initialisePage() {
+    const authorised = await checkAdminAccess();
+
+    if (!authorised) return;
+
+    await loadFeatures();
+}
+
+initialisePage();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1065 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard | ECHOX</title>
+<meta name="robots" content="noindex,nofollow"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><style>
+:root{
+  --navy:#0A1931;
+  --blue:#1A3D63;
+  --medium:#4A7FA7;
+  --light:#B3CFE5;
+  --white:#F6FAFD;
+  --muted:#91A8BC;
+  --panel:rgba(10,25,49,.76);
+  --border:rgba(179,207,229,.15);
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+  min-height:100vh;
+  font-family:Arial,Helvetica,sans-serif;
+  background:
+    radial-gradient(circle at 50% 30%,rgba(74,127,167,.12),transparent 38%),
+    linear-gradient(145deg,#071326,var(--navy),#102947);
+  color:var(--white);
+  visibility:hidden;
+}
+
+body.auth-ready{visibility:visible}
+
+button,a{font-family:inherit}
+a{color:inherit;text-decoration:none}
+
+.layout{display:flex;min-height:100vh}
+
+.sidebar{
+  width:250px;
+  flex-shrink:0;
+  padding:25px 17px;
+  background:rgba(5,17,35,.75);
+  border-right:1px solid var(--border);
+  display:flex;
+  flex-direction:column;
+}
+
+.logo{
+  font-size:25px;
+  font-weight:800;
+  letter-spacing:3px;
+  padding:5px 13px 30px;
+}
+
+.logo span{color:var(--light)}
+
+.sidebar-label{
+  color:var(--muted);
+  font-size:10px;
+  letter-spacing:1.8px;
+  font-weight:700;
+  padding:15px 13px 10px;
+}
+
+.nav-link{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:12px 13px;
+  margin:3px 0;
+  border-radius:9px;
+  color:var(--muted);
+  font-size:13px;
+  transition:.2s;
+}
+
+.nav-link:hover,.nav-link.active{
+  color:var(--white);
+  background:rgba(74,127,167,.19);
+}
+
+.nav-link.active{
+  border:1px solid rgba(179,207,229,.13);
+}
+
+.nav-icon{
+  width:20px;
+  text-align:center;
+  font-size:16px;
+}
+
+.sidebar-bottom{
+  margin-top:auto;
+  padding-top:20px;
+  border-top:1px solid var(--border);
+}
+
+.admin-mini{
+  padding:12px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  overflow:hidden;
+}
+
+.avatar{
+  width:36px;
+  height:36px;
+  border-radius:50%;
+  background:linear-gradient(135deg,var(--medium),var(--blue));
+  display:grid;
+  place-items:center;
+  font-weight:700;
+  flex-shrink:0;
+}
+
+.admin-mini-info{min-width:0}
+
+.admin-mini-info strong{
+  display:block;
+  font-size:12px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+.admin-mini-info small{
+  display:block;
+  color:var(--muted);
+  font-size:10px;
+  margin-top:4px;
+}
+
+.logout-btn{
+  width:100%;
+  border:1px solid rgba(179,207,229,.16);
+  background:transparent;
+  color:var(--light);
+  padding:11px;
+  border-radius:9px;
+  cursor:pointer;
+  margin-top:10px;
+}
+
+.logout-btn:hover{
+  background:rgba(220,70,70,.12);
+  color:#ffb6b6;
+}
+
+.logout-btn:disabled{
+  opacity:.5;
+  cursor:not-allowed;
+}
+
+.main{
+  flex:1;
+  min-width:0;
+  padding:30px 35px 45px;
+}
+
+.topbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
+  margin-bottom:35px;
+}
+
+.topbar h2{font-size:21px}
+
+.topbar-right{
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+
+.date-text{color:var(--muted);font-size:12px}
+
+.menu-btn{
+  display:none;
+  border:1px solid var(--border);
+  background:var(--panel);
+  color:var(--white);
+  padding:9px 12px;
+  border-radius:8px;
+  cursor:pointer;
+}
+
+.welcome{margin-bottom:28px}
+
+.welcome h1{
+  font-size:29px;
+  margin-bottom:9px;
+}
+
+.welcome p{
+  color:var(--muted);
+  font-size:14px;
+  line-height:1.6;
+}
+
+.section-title{
+  font-size:16px;
+  margin:30px 0 15px;
+}
+
+.stats-grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:15px;
+}
+
+.stat-card{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:20px;
+  min-width:0;
+  transition:.2s;
+}
+
+.stat-card:hover{
+  border-color:rgba(179,207,229,.35);
+  transform:translateY(-2px);
+}
+
+.stat-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  margin-bottom:19px;
+}
+
+.stat-icon{
+  width:39px;
+  height:39px;
+  display:grid;
+  place-items:center;
+  border-radius:11px;
+  background:rgba(74,127,167,.17);
+  font-size:18px;
+}
+
+.stat-name{
+  color:var(--muted);
+  font-size:12px;
+}
+
+.stat-value{
+  font-size:27px;
+  font-weight:700;
+  margin-bottom:7px;
+}
+
+.stat-description{
+  color:var(--muted);
+  font-size:11px;
+}
+
+.content-grid{
+  display:grid;
+  grid-template-columns:1.2fr .8fr;
+  gap:18px;
+}
+
+.panel{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:22px;
+  min-width:0;
+}
+
+.panel h3{
+  font-size:15px;
+  margin-bottom:7px;
+}
+
+.panel-subtitle{
+  font-size:12px;
+  color:var(--muted);
+  line-height:1.6;
+  margin-bottom:18px;
+}
+
+.quick-links{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+}
+
+.quick-link{
+  display:flex;
+  align-items:center;
+  gap:11px;
+  padding:13px;
+  border:1px solid var(--border);
+  border-radius:10px;
+  background:rgba(7,19,38,.48);
+  transition:.2s;
+}
+
+.quick-link:hover{
+  border-color:var(--medium);
+  background:rgba(74,127,167,.12);
+}
+
+.quick-icon{font-size:19px}
+
+.quick-link strong{
+  display:block;
+  font-size:12px;
+}
+
+.quick-link small{
+  display:block;
+  color:var(--muted);
+  font-size:10px;
+  margin-top:4px;
+}
+
+.status-row{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  padding:13px 0;
+  border-bottom:1px solid var(--border);
+  font-size:12px;
+}
+
+.status-row:last-child{border-bottom:0}
+.status-row span{color:var(--muted)}
+
+.status-value{
+  color:#a8edc8;
+  font-weight:700;
+}
+
+.info-box{
+  margin-top:18px;
+  border:1px solid rgba(179,207,229,.13);
+  border-radius:10px;
+  padding:14px;
+  background:rgba(74,127,167,.08);
+}
+
+.info-box strong{
+  font-size:12px;
+  display:block;
+  margin-bottom:7px;
+}
+
+.info-box p{
+  font-size:11px;
+  line-height:1.6;
+  color:var(--muted);
+}
+
+.loading{
+  color:var(--muted);
+  font-size:12px;
+}
+
+.error-text{color:#ffb6b6}
+
+.footer{
+  text-align:center;
+  padding:30px 10px 5px;
+  color:var(--muted);
+  font-size:11px;
+}
+
+.overlay{display:none}
+
+@media(max-width:1100px){
+  .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+@media(max-width:760px){
+  .sidebar{
+    position:fixed;
+    z-index:10;
+    top:0;
+    bottom:0;
+    left:0;
+    transform:translateX(-100%);
+    transition:.25s;
+    box-shadow:15px 0 40px rgba(0,0,0,.3);
+    overflow-y:auto;
+  }
+
+  .sidebar.open{transform:translateX(0)}
+
+  .overlay{
+    position:fixed;
+    inset:0;
+    z-index:9;
+    background:rgba(0,0,0,.55);
+  }
+
+  .overlay.show{display:block}
+
+  .main{padding:22px 17px 35px}
+  .menu-btn{display:block}
+  .topbar{margin-bottom:27px}
+  .topbar h2{font-size:18px}
+  .date-text{display:none}
+  .welcome h1{font-size:25px}
+  .content-grid{grid-template-columns:1fr}
+}
+
+@media(max-width:420px){
+  .stats-grid{gap:10px}
+  .stat-card{padding:14px}
+  .stat-value{font-size:23px}
+  .stat-name{font-size:11px}
+  .quick-links{grid-template-columns:1fr}
+  .panel{padding:17px}
+}
+</style></head><body><div class="overlay" id="overlay"></div><div class="layout">  <aside class="sidebar" id="sidebar"><a href="admin-dashboard.html" class="logo">ECHO<span>X</span></a>
+
+<div class="sidebar-label">MAIN MENU</div>
+
+<a href="admin-dashboard.html" class="nav-link active">
+  <span class="nav-icon">▦</span> Dashboard
+</a>
+
+<a href="admin-websites.html" class="nav-link">
+  <span class="nav-icon">🌐</span> Websites
+</a>
+
+<a href="admin-projects.html" class="nav-link">
+  <span class="nav-icon">📁</span> Projects
+</a>
+
+<a href="admin-upcoming.html" class="nav-link">
+  <span class="nav-icon">🚀</span> Upcoming Features
+</a>
+
+<a href="admin-users.html" class="nav-link">
+  <span class="nav-icon">👥</span> Users
+</a>
+
+<a href="admin-enquiries.html" class="nav-link">
+  <span class="nav-icon">📩</span> Enquiries
+</a>
+
+<a href="admin-messages.html" class="nav-link">
+  <span class="nav-icon">💬</span> Messages
+</a>
+
+<div class="sidebar-label">MANAGEMENT</div>
+
+<a href="admin-notifications.html" class="nav-link">
+  <span class="nav-icon">🔔</span> Notifications
+</a>
+
+<a href="admin-analytics.html" class="nav-link">
+  <span class="nav-icon">📊</span> Analytics
+</a>
+
+<a href="admin-settings.html" class="nav-link">
+  <span class="nav-icon">⚙️</span> Settings
+</a>
+
+<div class="sidebar-bottom">
+
+  <div class="admin-mini">
+    <div class="avatar" id="adminAvatar">A</div>
+
+    <div class="admin-mini-info">
+      <strong id="adminName">Administrator</strong>
+      <small id="adminRole">Authorized Admin</small>
+    </div>
+  </div>
+
+  <button class="logout-btn" id="logoutBtn">
+    ↪ Sign Out
+  </button>
+
+</div>
+
+  </aside>  <main class="main"><div class="topbar">
+
+  <div style="display:flex;align-items:center;gap:12px">
+    <button class="menu-btn" id="menuBtn" aria-label="Open menu">☰</button>
+    <h2>Dashboard Overview</h2>
+  </div>
+
+  <div class="topbar-right">
+    <span class="date-text" id="currentDate"></span>
+    <a href="index.html" class="nav-link">View Website ↗</a>
+  </div>
+
+</div>
+
+<section class="welcome">
+  <h1>Welcome back, <span id="welcomeName">Admin</span> 👋</h1>
+
+  <p>
+    Here's what's happening with your ECHOX platform.
+    Manage your websites, customers, projects and enquiries from here.
+  </p>
+</section>
+
+<h3 class="section-title">Platform Statistics</h3>
+
+<section class="stats-grid">
+
+  <div class="stat-card">
+    <div class="stat-top">
+      <span class="stat-name">Total Users</span>
+      <span class="stat-icon">👥</span>
+    </div>
+    <div class="stat-value" id="usersCount">—</div>
+    <div class="stat-description">Registered customer accounts</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-top">
+      <span class="stat-name">Websites</span>
+      <span class="stat-icon">🌐</span>
+    </div>
+    <div class="stat-value" id="websitesCount">—</div>
+    <div class="stat-description">Portfolio website records</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-top">
+      <span class="stat-name">Projects</span>
+      <span class="stat-icon">📁</span>
+    </div>
+    <div class="stat-value" id="projectsCount">—</div>
+    <div class="stat-description">Customer project records</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-top">
+      <span class="stat-name">Enquiries</span>
+      <span class="stat-icon">📩</span>
+    </div>
+    <div class="stat-value" id="enquiriesCount">—</div>
+    <div class="stat-description">Submitted customer enquiries</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-top">
+      <span class="stat-name">Conversations</span>
+      <span class="stat-icon">💬</span>
+    </div>
+    <div class="stat-value" id="conversationsCount">—</div>
+    <div class="stat-description">Customer support conversations</div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-top">
+      <span class="stat-name">Notifications</span>
+      <span class="stat-icon">🔔</span>
+    </div>
+    <div class="stat-value" id="notificationsCount">—</div>
+    <div class="stat-description">Notification records</div>
+  </div>
+
+</section>
+
+<h3 class="section-title">Manage ECHOX</h3>
+
+<section class="content-grid">
+
+  <div class="panel">
+    <h3>Quick Actions</h3>
+
+    <p class="panel-subtitle">
+      Open a management section to work on your platform.
+    </p>
+
+    <div class="quick-links">
+
+      <a href="admin-websites.html" class="quick-link">
+        <span class="quick-icon">🌐</span>
+        <span>
+          <strong>Manage Websites</strong>
+          <small>Add and update portfolio entries</small>
+        </span>
+      </a>
+
+      <a href="admin-projects.html" class="quick-link">
+        <span class="quick-icon">📁</span>
+        <span>
+          <strong>Manage Projects</strong>
+          <small>Review customer projects</small>
+        </span>
+      </a>
+
+      <a href="admin-upcoming.html" class="quick-link">
+        <span class="quick-icon">🚀</span>
+        <span>
+          <strong>Upcoming Features</strong>
+          <small>Add and manage upcoming features</small>
+        </span>
+      </a>
+
+      <a href="admin-users.html" class="quick-link">
+        <span class="quick-icon">👥</span>
+        <span>
+          <strong>Manage Users</strong>
+          <small>View customer accounts</small>
+        </span>
+      </a>
+
+      <a href="admin-enquiries.html" class="quick-link">
+        <span class="quick-icon">📩</span>
+        <span>
+          <strong>View Enquiries</strong>
+          <small>Respond to customer requests</small>
+        </span>
+      </a>
+
+      <a href="admin-messages.html" class="quick-link">
+        <span class="quick-icon">💬</span>
+        <span>
+          <strong>Customer Messages</strong>
+          <small>Open support conversations</small>
+        </span>
+      </a>
+
+      <a href="admin-analytics.html" class="quick-link">
+        <span class="quick-icon">📊</span>
+        <span>
+          <strong>View Analytics</strong>
+          <small>Review platform activity</small>
+        </span>
+      </a>
+
+      <a href="admin-notifications.html" class="quick-link">
+        <span class="quick-icon">🔔</span>
+        <span>
+          <strong>Notifications</strong>
+          <small>Manage platform notifications</small>
+        </span>
+      </a>
+
+      <a href="admin-settings.html" class="quick-link">
+        <span class="quick-icon">⚙️</span>
+        <span>
+          <strong>Admin Settings</strong>
+          <small>Manage platform settings</small>
+        </span>
+      </a>
+
+    </div>
+  </div>
+
+  <div class="panel">
+
+    <h3>Administrator Account</h3>
+
+    <p class="panel-subtitle">
+      Current authenticated administrator details.
+    </p>
+
+    <div class="status-row">
+      <span>Account</span>
+      <strong id="accountName">Loading...</strong>
+    </div>
+
+    <div class="status-row">
+      <span>Email</span>
+      <strong id="accountEmail">Loading...</strong>
+    </div>
+
+    <div class="status-row">
+      <span>Access role</span>
+      <strong class="status-value" id="accountRole">Checking...</strong>
+    </div>
+
+    <div class="status-row">
+      <span>Session</span>
+      <strong class="status-value">Active</strong>
+    </div>
+
+    <div class="info-box">
+      <strong>🛡️ Security notice</strong>
+      <p>
+        Your administrator access is verified through Supabase roles.
+        Keep your login credentials private and sign out when finished.
+      </p>
+    </div>
+
+  </div>
+
+</section>
+
+<div class="footer">
+  © <span id="year"></span> ECHOX Admin Panel. All rights reserved.
+</div>
+
+  </main></div><script>
+"use strict";
+
+/* SUPABASE CONFIGURATION */
+
+const SUPABASE_URL =
+  "https://qpbwoeomaqhmbuvgfmwu.supabase.co";
+
+const SUPABASE_KEY =
+  "sb_publishable_oJSarwuE35OUNOOz71FPPg_uc_GcfRg";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const allowedRoles = ["owner", "admin", "support"];
+
+let currentUser = null;
+let currentRole = null;
+let redirecting = false;
+let dashboardInitialized = false;
+
+/* DATE AND YEAR */
+
+document.getElementById("year").textContent =
+  new Date().getFullYear();
+
+document.getElementById("currentDate").textContent =
+  new Date().toLocaleDateString("en-IN", {
+    weekday:"long",
+    day:"numeric",
+    month:"long",
+    year:"numeric"
+  });
+
+/* SECURE REDIRECT */
+
+function redirectToLogin(reason = "") {
+  if (redirecting) return;
+
+  redirecting = true;
+  document.body.classList.remove("auth-ready");
+
+  const destination = reason
+    ? "admin-login.html?error=" + encodeURIComponent(reason)
+    : "admin-login.html";
+
+  window.location.replace(destination);
+}
+
+/* VERIFY SESSION AND ADMIN ROLE */
+
+async function verifyAdminAccess() {
+  try {
+    const {
+      data: { session },
+      error: sessionError
+    } = await db.auth.getSession();
+
+    if (sessionError || !session) {
+      redirectToLogin();
+      return false;
+    }
+
+    const {
+      data: { user },
+      error: userError
+    } = await db.auth.getUser();
+
+    if (
+      userError ||
+      !user ||
+      user.id !== session.user.id
+    ) {
+      redirectToLogin();
+      return false;
+    }
+
+    currentUser = user;
+
+    const {
+      data: hasAdminRole,
+      error: roleError
+    } = await db.rpc("has_role", {
+      required_roles: allowedRoles
+    });
+
+    if (roleError) {
+      console.error("Role verification error:", roleError);
+      redirectToLogin("verification");
+      return false;
+    }
+
+    if (hasAdminRole !== true) {
+      redirectToLogin("unauthorized");
+      return false;
+    }
+
+    const {
+      data: roleRows,
+      error: rolesError
+    } = await db
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", user.id);
+
+    if (rolesError) {
+      console.error("Role lookup error:", rolesError);
+      redirectToLogin("verification");
+      return false;
+    }
+
+    const roles = (roleRows || []).map(item =>
+      String(item.role).toLowerCase()
+    );
+
+    if (roles.includes("owner")) {
+      currentRole = "owner";
+    } else if (roles.includes("admin")) {
+      currentRole = "admin";
+    } else if (roles.includes("support")) {
+      currentRole = "support";
+    } else {
+      redirectToLogin("unauthorized");
+      return false;
+    }
+
+    return true;
+
+  } catch (error) {
+    console.error("Admin authentication error:", error);
+    redirectToLogin("session");
+    return false;
+  }
+}
+
+/* VERIFY SESSION BEFORE SENSITIVE DATA OPERATIONS */
+
+async function ensureAdminSession() {
+  if (redirecting || !currentUser) return false;
+
+  try {
+    const {
+      data: { session },
+      error: sessionError
+    } = await db.auth.getSession();
+
+    if (sessionError || !session) {
+      redirectToLogin();
+      return false;
+    }
+
+    const {
+      data: { user },
+      error: userError
+    } = await db.auth.getUser();
+
+    if (
+      userError ||
+      !user ||
+      user.id !== currentUser.id ||
+      user.id !== session.user.id
+    ) {
+      redirectToLogin();
+      return false;
+    }
+
+    const {
+      data: hasAdminRole,
+      error: roleError
+    } = await db.rpc("has_role", {
+      required_roles: allowedRoles
+    });
+
+    if (roleError || hasAdminRole !== true) {
+      redirectToLogin("unauthorized");
+      return false;
+    }
+
+    return true;
+
+  } catch (error) {
+    console.error("Admin revalidation error:", error);
+    redirectToLogin("verification");
+    return false;
+  }
+}
+
+/* DISPLAY ADMIN ACCOUNT */
+
+function displayAdminAccount() {
+  const email = currentUser.email || "Administrator";
+
+  const name =
+    currentUser.user_metadata?.full_name ||
+    currentUser.user_metadata?.name ||
+    email.split("@")[0];
+
+  document.getElementById("adminName").textContent = name;
+  document.getElementById("welcomeName").textContent = name;
+
+  document.getElementById("adminAvatar").textContent =
+    name.trim().charAt(0).toUpperCase() || "A";
+
+  document.getElementById("adminRole").textContent =
+    currentRole.toUpperCase();
+
+  document.getElementById("accountName").textContent = name;
+  document.getElementById("accountEmail").textContent = email;
+  document.getElementById("accountRole").textContent =
+    currentRole.toUpperCase();
+}
+
+/* STATISTICS */
+
+function setCount(id, value) {
+  document.getElementById(id).textContent =
+    Number.isFinite(value)
+      ? value.toLocaleString("en-IN")
+      : "—";
+}
+
+function setCountError(id) {
+  const element = document.getElementById(id);
+
+  element.textContent = "N/A";
+  element.title =
+    "Unable to load this statistic. Check table access and RLS.";
+}
+
+async function getCount(table) {
+  const { count, error } = await db
+    .from(table)
+    .select("*", {
+      count:"exact",
+      head:true
+    });
+
+  if (error) throw error;
+
+  return count ?? 0;
+}
+
+async function loadStatistics() {
+  const authorized = await ensureAdminSession();
+
+  if (!authorized) return;
+
+  const stats = [
+    ["usersCount", "profiles"],
+    ["websitesCount", "websites"],
+    ["projectsCount", "client_projects"],
+    ["enquiriesCount", "enquiries"],
+    ["conversationsCount", "conversations"],
+    ["notificationsCount", "notifications"]
+  ];
+
+  await Promise.all(
+    stats.map(async ([elementId, table]) => {
+      try {
+        const count = await getCount(table);
+        setCount(elementId, count);
+      } catch (error) {
+        console.error("Count error for", table, error);
+        setCountError(elementId);
+      }
+    })
+  );
+}
+
+/* SIGN OUT */
+
+document.getElementById("logoutBtn")
+.addEventListener("click", async function() {
+  if (this.disabled || redirecting) return;
+
+  const confirmed = confirm(
+    "Are you sure you want to sign out?"
+  );
+
+  if (!confirmed) return;
+
+  this.disabled = true;
+  this.textContent = "Signing out...";
+
+  try {
+    const { error } = await db.auth.signOut();
+
+    if (error) throw error;
+
+    redirectToLogin();
+
+  } catch (error) {
+    console.error("Sign out error:", error);
+
+    alert("Unable to sign out. Please try again.");
+
+    this.disabled = false;
+    this.textContent = "↪ Sign Out";
+  }
+});
+
+/* MOBILE SIDEBAR */
+
+const sidebar = document.getElementById("sidebar");
+const overlay = document.getElementById("overlay");
+
+document.getElementById("menuBtn")
+.addEventListener("click", () => {
+  sidebar.classList.add("open");
+  overlay.classList.add("show");
+});
+
+overlay.addEventListener("click", () => {
+  sidebar.classList.remove("open");
+  overlay.classList.remove("show");
+});
+
+/* CLOSE MOBILE MENU AFTER NAVIGATION */
+
+sidebar.querySelectorAll("a").forEach(link => {
+  link.addEventListener("click", () => {
+    sidebar.classList.remove("open");
+    overlay.classList.remove("show");
+  });
+});
+
+/* AUTOMATIC SESSION MONITOR */
+
+db.auth.onAuthStateChange((event, session) => {
+  if (redirecting) return;
+
+  if (
+    event === "SIGNED_OUT" ||
+    !session ||
+    (
+      currentUser &&
+      session.user.id !== currentUser.id
+    )
+  ) {
+    redirectToLogin();
+  }
+});
+
+/* INITIALIZE DASHBOARD */
+
+async function initializeDashboard() {
+  if (dashboardInitialized) return;
+
+  const authorized = await verifyAdminAccess();
+
+  if (!authorized || redirecting) return;
+
+  dashboardInitialized = true;
+
+  displayAdminAccount();
+
+  document.body.classList.add("auth-ready");
+
+  await loadStatistics();
+}
+
+/* START */
+
+initializeDashboard();
+
+</script></body>
+</html>

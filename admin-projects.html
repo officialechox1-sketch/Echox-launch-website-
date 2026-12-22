@@ -1,0 +1,629 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Projects | ECHOX</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root{
+--navy:#0A1931;--blue:#1A3D63;--medium:#4A7FA7;
+--light:#B3CFE5;--white:#F6FAFD;--muted:#91A8BC;
+--border:rgba(179,207,229,.14);--panel:rgba(246,250,253,.055);
+--green:#51d6a0;--red:#ff8888;--orange:#ffca75;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+min-height:100vh;font-family:Arial,sans-serif;color:var(--white);
+visibility:hidden;
+background:radial-gradient(circle at 50% 40%,rgba(74,127,167,.16),transparent 38%),linear-gradient(145deg,#071326,var(--navy),#102947)
+}
+body.auth-ready{visibility:visible}
+button,input,select,textarea{font:inherit}
+.header{
+min-height:70px;padding:14px 5%;display:flex;justify-content:space-between;
+align-items:center;border-bottom:1px solid var(--border);
+background:rgba(7,19,38,.7);gap:15px
+}
+.logo{font-size:23px;font-weight:900;letter-spacing:3px;text-decoration:none;color:white}
+.logo span{color:var(--light)}
+.back{font-size:13px;color:var(--light);text-decoration:none}
+.container{width:min(1200px,94%);margin:32px auto 60px}
+.heading{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:25px}
+.heading h1{font-size:29px;margin-bottom:8px}
+.heading p{font-size:13px;color:var(--muted);line-height:1.6}
+.btn{padding:11px 15px;border:0;border-radius:8px;background:var(--medium);color:white;cursor:pointer;font-size:12px;font-weight:bold}
+.btn:hover{filter:brightness(1.15)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-outline{background:rgba(179,207,229,.08);border:1px solid var(--border);color:var(--light)}
+.btn-danger{background:rgba(239,100,100,.13);border:1px solid rgba(239,100,100,.25);color:#ff9999}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:22px}
+.stat{padding:19px;border:1px solid var(--border);border-radius:13px;background:var(--panel)}
+.stat-label{font-size:12px;color:var(--muted);margin-bottom:12px}
+.stat-value{font-size:27px;font-weight:800}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.search,.select{padding:12px 14px;border:1px solid var(--border);border-radius:9px;outline:none;color:var(--white);background:rgba(5,15,30,.55);font-size:13px}
+.search{flex:1;min-width:200px}
+.select{min-width:150px;background:#102947}
+.select option{background:#102947}
+.panel{border:1px solid var(--border);border-radius:14px;background:var(--panel);overflow:hidden}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:19px 20px;border-bottom:1px solid var(--border)}
+.panel-head h2{font-size:17px}
+.panel-head span{font-size:12px;color:var(--muted)}
+.project-list{display:flex;flex-direction:column}
+.project{padding:19px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:flex-start;gap:18px}
+.project:last-child{border-bottom:0}
+.project-info{flex:1;min-width:0}
+.project-title{font-size:15px;font-weight:bold;margin-bottom:8px;overflow-wrap:anywhere}
+.project-description{font-size:13px;color:var(--muted);line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.project-meta{display:flex;flex-wrap:wrap;gap:13px;margin-top:12px;font-size:11px;color:var(--muted)}
+.project-side{display:flex;flex-direction:column;align-items:flex-end;gap:12px;min-width:145px}
+.status{padding:6px 10px;border-radius:20px;font-size:10px;font-weight:bold;background:rgba(179,207,229,.1);color:var(--light)}
+.status.pending{color:var(--orange);background:rgba(255,202,117,.1)}
+.status.in-progress{color:#8ecaff;background:rgba(74,127,167,.18)}
+.status.review{color:#d5b6ff;background:rgba(170,120,255,.12)}
+.status.completed{color:var(--green);background:rgba(81,214,160,.1)}
+.status.cancelled{color:var(--red);background:rgba(255,100,100,.1)}
+.project-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.small-btn{padding:8px 10px;border-radius:7px;border:1px solid var(--border);color:var(--light);background:rgba(179,207,229,.06);cursor:pointer;font-size:11px}
+.empty{padding:55px 15px;text-align:center;color:var(--muted);font-size:13px}
+.message{display:none;padding:13px 15px;border-radius:9px;margin-bottom:17px;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.message.error{display:block;color:var(--red);background:rgba(255,100,100,.1);border:1px solid rgba(255,100,100,.2)}
+.message.success{display:block;color:var(--green);background:rgba(81,214,160,.1);border:1px solid rgba(81,214,160,.2)}
+.modal-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:20;padding:20px;overflow:auto;align-items:center;justify-content:center}
+.modal{width:min(600px,100%);background:#10233e;border:1px solid var(--border);border-radius:15px;padding:23px;max-height:90vh;overflow:auto}
+.modal h2{font-size:20px;margin-bottom:20px}
+.field{margin-bottom:15px}
+.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:7px}
+.field input,.field select,.field textarea{width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;background:#091a30;color:var(--white);outline:none;font-size:13px}
+.field textarea{min-height:90px;resize:vertical;line-height:1.5}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--medium)}
+.field small{display:block;color:var(--muted);font-size:11px;margin-top:6px;line-height:1.5}
+.modal-actions{display:flex;justify-content:space-between;gap:9px;flex-wrap:wrap;margin-top:20px}
+.modal-actions-right{display:flex;gap:9px;flex-wrap:wrap}
+.footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
+.loading{text-align:center;padding:65px 15px;color:var(--light)}
+@media(max-width:750px){
+.stats{grid-template-columns:repeat(2,1fr);gap:9px}
+.stat{padding:14px}.stat-value{font-size:23px}
+.project{flex-direction:column}
+.project-side{width:100%;align-items:flex-start}
+.project-actions{justify-content:flex-start}
+.heading h1{font-size:25px}
+.toolbar{flex-direction:column}
+.search,.select{width:100%}
+}
+</style>
+</head>
+
+<body>
+<header class="header">
+<a href="admin-dashboard.html" class="logo">ECHO<span>X</span></a>
+<a href="admin-dashboard.html" class="back">← Dashboard</a>
+</header>
+
+<main class="container">
+<div id="loading" class="loading">Verifying administrator access...</div>
+
+<div id="content" style="display:none">
+<div class="heading">
+<div>
+<h1>Project Management</h1>
+<p>Create, track and manage customer projects.</p>
+</div>
+<div style="display:flex;gap:9px;flex-wrap:wrap">
+<button class="btn btn-outline" id="refreshBtn">↻ Refresh</button>
+<button class="btn" id="addBtn">+ New Project</button>
+</div>
+</div>
+
+<div id="message" class="message"></div>
+
+<div class="stats">
+<div class="stat"><div class="stat-label">Total Projects</div><div class="stat-value" id="total">0</div></div>
+<div class="stat"><div class="stat-label">Pending</div><div class="stat-value" id="pending">0</div></div>
+<div class="stat"><div class="stat-label">In Progress</div><div class="stat-value" id="progress">0</div></div>
+<div class="stat"><div class="stat-label">Completed</div><div class="stat-value" id="completed">0</div></div>
+</div>
+
+<div class="toolbar">
+<input class="search" id="search" placeholder="Search project, description or customer UUID...">
+<select class="select" id="filter">
+<option value="all">All statuses</option>
+<option value="pending">Pending</option>
+<option value="in_progress">In Progress</option>
+<option value="review">Under Review</option>
+<option value="completed">Completed</option>
+<option value="cancelled">Cancelled</option>
+</select>
+</div>
+
+<section class="panel">
+<div class="panel-head">
+<h2>Customer Projects</h2>
+<span id="resultCount">0 projects</span>
+</div>
+<div class="project-list" id="projectList">
+<div class="empty">Loading projects...</div>
+</div>
+</section>
+</div>
+</main>
+
+<div class="modal-backdrop" id="modalBackdrop">
+<div class="modal">
+<h2 id="modalTitle">New Project</h2>
+<form id="projectForm">
+<input type="hidden" id="projectId">
+
+<div class="field">
+<label for="projectName">Project Name *</label>
+<input id="projectName" maxlength="150" required placeholder="Enter project name">
+</div>
+
+<div class="field">
+<label for="customerId">Customer UUID *</label>
+<input id="customerId" required placeholder="Paste the customer's Supabase user UUID">
+<small>Use the UUID of an existing ECHOX customer.</small>
+</div>
+
+<div class="field">
+<label for="projectDescription">Project Description</label>
+<textarea id="projectDescription" placeholder="Project requirements and details..."></textarea>
+</div>
+
+<div class="field">
+<label for="projectBudget">Budget (₹)</label>
+<input id="projectBudget" type="number" min="0" step="0.01" placeholder="Enter budget">
+</div>
+
+<div class="field">
+<label for="projectStatus">Project Status *</label>
+<select id="projectStatus" required>
+<option value="pending">Pending</option>
+<option value="in_progress">In Progress</option>
+<option value="review">Under Review</option>
+<option value="completed">Completed</option>
+<option value="cancelled">Cancelled</option>
+</select>
+</div>
+
+<div class="field">
+<label for="adminNotes">Private Admin Notes</label>
+<textarea id="adminNotes" placeholder="Internal notes (not intended for customers)..."></textarea>
+<small>Keep this field private. Do not display it on customer-facing pages.</small>
+</div>
+
+<div class="modal-actions">
+<button type="button" class="btn btn-danger" id="deleteBtn" style="display:none">Delete Project</button>
+<div class="modal-actions-right">
+<button type="button" class="btn btn-outline" id="closeModal">Cancel</button>
+<button type="submit" class="btn" id="saveBtn">Create Project</button>
+</div>
+</div>
+</form>
+</div>
+</div>
+
+<footer class="footer">© <span id="year"></span> ECHOX. All rights reserved.</footer>
+
+<script>
+"use strict";
+
+const SUPABASE_URL="https://qpbwoeomaqhmbuvgfmwu.supabase.co";
+const SUPABASE_KEY="sb_publishable_oJSarwuE35OUNOOz71FPPg_uc_GcfRg";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+const STATUSES=["pending","in_progress","review","completed","cancelled"];
+
+const STATUS_LABELS={
+pending:"Pending",
+in_progress:"In Progress",
+review:"Under Review",
+completed:"Completed",
+cancelled:"Cancelled"
+};
+
+let projects=[];
+let currentUser=null;
+let authReady=false;
+let redirecting=false;
+let loadingProjects=false;
+
+const $=id=>document.getElementById(id);
+$("year").textContent=new Date().getFullYear();
+
+function esc(value){
+return String(value??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
+
+function showMessage(text,type){
+$("message").textContent=text;
+$("message").className="message "+type;
+}
+
+function clearMessage(){
+$("message").textContent="";
+$("message").className="message";
+}
+
+function dateText(value){
+if(!value)return "—";
+const d=new Date(value);
+return isNaN(d.getTime())?"—":d.toLocaleString("en-IN",{
+day:"2-digit",month:"short",year:"numeric"
+});
+}
+
+function money(value){
+if(value===null||value===undefined||value==="")return "Not specified";
+const n=Number(value);
+return Number.isFinite(n)?"₹"+n.toLocaleString("en-IN"):"Not specified";
+}
+
+function statusLabel(value){
+return STATUS_LABELS[value]||"Unknown";
+}
+
+/* AUTHENTICATION */
+
+function redirectToLogin(){
+if(redirecting)return;
+redirecting=true;
+authReady=false;
+document.body.classList.remove("auth-ready");
+location.replace("admin-login.html");
+}
+
+async function ensureAdminSession(){
+if(redirecting)return false;
+
+try{
+const {data:{session},error:sessionError}=await db.auth.getSession();
+if(sessionError||!session){
+redirectToLogin();
+return false;
+}
+
+const {data:{user},error:userError}=await db.auth.getUser();
+if(userError||!user||user.id!==session.user.id){
+redirectToLogin();
+return false;
+}
+
+const {data:allowed,error:roleError}=await db.rpc("has_role",{
+required_roles:["owner","admin","support"]
+});
+
+if(roleError){
+console.error(roleError);
+showMessage("Unable to verify administrator permissions: "+roleError.message,"error");
+return false;
+}
+
+if(allowed!==true){
+await db.auth.signOut();
+redirectToLogin();
+return false;
+}
+
+currentUser=user;
+return true;
+}catch(error){
+console.error(error);
+showMessage("Authentication error: "+error.message,"error");
+return false;
+}
+}
+
+async function verifyAdmin(){
+const allowed=await ensureAdminSession();
+if(!allowed)return;
+
+authReady=true;
+document.body.classList.add("auth-ready");
+$("loading").style.display="none";
+$("content").style.display="block";
+await loadProjects();
+}
+
+/* LOAD */
+
+async function loadProjects(){
+if(loadingProjects||!authReady)return;
+if(!await ensureAdminSession())return;
+
+loadingProjects=true;
+clearMessage();
+$("projectList").innerHTML='<div class="empty">Loading projects...</div>';
+
+try{
+const {data,error}=await db.from("client_projects")
+.select("id,user_id,project_name,description,project_status,budget,admin_notes,created_at,updated_at")
+.order("created_at",{ascending:false})
+.limit(2000);
+
+if(error)throw error;
+if(!authReady)return;
+
+projects=data||[];
+updateStats();
+renderProjects();
+
+}catch(error){
+console.error(error);
+$("projectList").innerHTML='<div class="empty">Unable to load projects.</div>';
+showMessage("Project loading failed: "+error.message,"error");
+}finally{
+loadingProjects=false;
+}
+}
+
+/* STATS */
+
+function updateStats(){
+$("total").textContent=projects.length;
+$("pending").textContent=projects.filter(p=>p.project_status==="pending").length;
+$("progress").textContent=projects.filter(p=>p.project_status==="in_progress").length;
+$("completed").textContent=projects.filter(p=>p.project_status==="completed").length;
+}
+
+/* FILTER AND RENDER */
+
+function filteredProjects(){
+const q=$("search").value.trim().toLowerCase();
+const status=$("filter").value;
+
+return projects.filter(p=>{
+if(status!=="all"&&p.project_status!==status)return false;
+if(!q)return true;
+
+const text=[
+p.project_name,p.description,p.user_id,
+p.project_status,p.admin_notes
+].join(" ").toLowerCase();
+
+return text.includes(q);
+});
+}
+
+function renderProjects(){
+if(!authReady)return;
+
+const list=filteredProjects();
+$("resultCount").textContent=list.length+" projects";
+
+if(!list.length){
+$("projectList").innerHTML='<div class="empty">No projects found.</div>';
+return;
+}
+
+$("projectList").innerHTML=list.map(p=>`
+<article class="project">
+<div class="project-info">
+<div class="project-title">${esc(p.project_name||"Untitled Project")}</div>
+<div class="project-description">${esc(p.description||"No description provided.")}</div>
+<div class="project-meta">
+<span>Customer: ${esc(p.user_id||"—")}</span>
+<span>Budget: ${esc(money(p.budget))}</span>
+<span>Created: ${esc(dateText(p.created_at))}</span>
+</div>
+</div>
+<div class="project-side">
+<span class="status ${esc(p.project_status||"")}">${esc(statusLabel(p.project_status))}</span>
+<div class="project-actions">
+<button class="small-btn" data-edit="${esc(p.id)}">View / Edit</button>
+</div>
+</div>
+</article>
+`).join("");
+}
+
+/* MODAL */
+
+function openNew(){
+clearMessage();
+$("projectForm").reset();
+$("projectId").value="";
+$("modalTitle").textContent="Create New Project";
+$("saveBtn").textContent="Create Project";
+$("deleteBtn").style.display="none";
+$("projectStatus").value="pending";
+$("modalBackdrop").style.display="flex";
+}
+
+async function openEdit(id){
+if(!authReady||!await ensureAdminSession())return;
+
+const p=projects.find(item=>String(item.id)===String(id));
+if(!p)return;
+
+clearMessage();
+$("projectId").value=p.id;
+$("projectName").value=p.project_name||"";
+$("customerId").value=p.user_id||"";
+$("projectDescription").value=p.description||"";
+$("projectBudget").value=p.budget??"";
+$("projectStatus").value=STATUSES.includes(p.project_status)?p.project_status:"pending";
+$("adminNotes").value=p.admin_notes||"";
+
+$("modalTitle").textContent="Edit Project";
+$("saveBtn").textContent="Save Changes";
+$("deleteBtn").style.display="inline-block";
+$("modalBackdrop").style.display="flex";
+}
+
+function closeModal(){
+$("modalBackdrop").style.display="none";
+}
+
+/* SAVE / CREATE */
+
+async function saveProject(event){
+event.preventDefault();
+
+if(!authReady||!await ensureAdminSession())return;
+
+clearMessage();
+
+const id=$("projectId").value;
+const projectName=$("projectName").value.trim();
+const userId=$("customerId").value.trim();
+const description=$("projectDescription").value.trim();
+const budgetInput=$("projectBudget").value;
+const status=$("projectStatus").value;
+const adminNotes=$("adminNotes").value.trim();
+
+if(!projectName||!userId){
+showMessage("Project name and customer UUID are required.","error");
+return;
+}
+
+if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(userId)){
+showMessage("Enter a valid customer UUID.","error");
+return;
+}
+
+if(!STATUSES.includes(status)){
+showMessage("Invalid project status.","error");
+return;
+}
+
+let budget=null;
+if(budgetInput!==""){
+budget=Number(budgetInput);
+if(!Number.isFinite(budget)||budget<0){
+showMessage("Enter a valid non-negative budget.","error");
+return;
+}
+}
+
+const button=$("saveBtn");
+button.disabled=true;
+button.textContent="Saving...";
+
+try{
+if(!await ensureAdminSession())return;
+
+const values={
+user_id:userId,
+project_name:projectName,
+description:description||null,
+project_status:status,
+budget,
+admin_notes:adminNotes||null
+};
+
+let result;
+
+if(id){
+result=await db.from("client_projects")
+.update({...values,updated_at:new Date().toISOString()})
+.eq("id",id)
+.select("id,user_id,project_name,description,project_status,budget,admin_notes,created_at,updated_at");
+}else{
+result=await db.from("client_projects")
+.insert(values)
+.select("id,user_id,project_name,description,project_status,budget,admin_notes,created_at,updated_at");
+}
+
+if(result.error)throw result.error;
+
+if(!result.data||result.data.length===0){
+throw new Error("No project was saved. Check your database permissions and RLS policies.");
+}
+
+closeModal();
+showMessage(id?"Project updated successfully.":"Project created successfully.","success");
+await loadProjects();
+
+}catch(error){
+console.error(error);
+showMessage("Could not save project: "+error.message,"error");
+}finally{
+button.disabled=false;
+button.textContent=id?"Save Changes":"Create Project";
+}
+}
+
+/* DELETE */
+
+async function deleteProject(){
+if(!authReady||!await ensureAdminSession())return;
+
+const id=$("projectId").value;
+if(!id)return;
+
+if(!confirm("Are you sure you want to permanently delete this project? This action cannot be undone."))return;
+
+const button=$("deleteBtn");
+button.disabled=true;
+button.textContent="Deleting...";
+
+try{
+if(!await ensureAdminSession())return;
+
+const {data,error}=await db.from("client_projects")
+.delete()
+.eq("id",id)
+.select("id");
+
+if(error)throw error;
+if(!data||data.length===0){
+throw new Error("No project was deleted. Check your admin DELETE RLS policy.");
+}
+
+closeModal();
+showMessage("Project deleted successfully.","success");
+await loadProjects();
+
+}catch(error){
+console.error(error);
+showMessage("Could not delete project: "+error.message,"error");
+}finally{
+button.disabled=false;
+button.textContent="Delete Project";
+}
+}
+
+/* EVENTS */
+
+$("addBtn").addEventListener("click",openNew);
+
+$("projectList").addEventListener("click",event=>{
+const button=event.target.closest("[data-edit]");
+if(button)openEdit(button.dataset.edit);
+});
+
+$("projectForm").addEventListener("submit",saveProject);
+$("deleteBtn").addEventListener("click",deleteProject);
+$("closeModal").addEventListener("click",closeModal);
+
+$("modalBackdrop").addEventListener("click",event=>{
+if(event.target===$("modalBackdrop"))closeModal();
+});
+
+$("search").addEventListener("input",renderProjects);
+$("filter").addEventListener("change",renderProjects);
+
+$("refreshBtn").addEventListener("click",loadProjects);
+
+document.addEventListener("keydown",event=>{
+if(event.key==="Escape")closeModal();
+});
+
+db.auth.onAuthStateChange((event,session)=>{
+if(!authReady)return;
+if(event==="SIGNED_OUT"||!session||session.user.id!==currentUser?.id){
+redirectToLogin();
+}
+});
+
+verifyAdmin();
+</script>
+</body>
+</html>

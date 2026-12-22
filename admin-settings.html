@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Settings | ECHOX</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+  --navy:#0A1931;
+  --blue:#1A3D63;
+  --medium:#4A7FA7;
+  --light:#B3CFE5;
+  --white:#F6FAFD;
+  --muted:#91A8BC;
+}
+
+* {
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+}
+
+body {
+  min-height:100vh;
+  font-family:Arial,sans-serif;
+  background:
+    radial-gradient(circle at 50% 40%,rgba(74,127,167,.16),transparent 38%),
+    linear-gradient(145deg,#071326,var(--navy),#102947);
+  color:var(--white);
+  visibility:hidden;
+}
+
+body.auth-ready {
+  visibility:visible;
+}
+
+a {
+  color:inherit;
+  text-decoration:none;
+}
+
+.header {
+  min-height:72px;
+  padding:15px 5%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
+  border-bottom:1px solid rgba(179,207,229,.13);
+  background:rgba(7,19,38,.65);
+  backdrop-filter:blur(14px);
+}
+
+.logo {
+  font-size:23px;
+  font-weight:900;
+  letter-spacing:3px;
+}
+
+.logo span {
+  color:var(--light);
+}
+
+.back-link {
+  color:var(--light);
+  font-size:13px;
+}
+
+.container {
+  width:min(850px,92%);
+  margin:35px auto 60px;
+}
+
+.page-heading {
+  margin-bottom:25px;
+}
+
+.page-heading h1 {
+  font-size:30px;
+  margin-bottom:8px;
+}
+
+.page-heading p {
+  color:var(--muted);
+  line-height:1.6;
+  font-size:14px;
+}
+
+.card {
+  background:rgba(246,250,253,.055);
+  border:1px solid rgba(179,207,229,.15);
+  border-radius:17px;
+  padding:23px;
+  margin-bottom:20px;
+  box-shadow:0 12px 35px rgba(0,0,0,.12);
+}
+
+.card h2 {
+  font-size:18px;
+  margin-bottom:8px;
+}
+
+.description {
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.6;
+  margin-bottom:20px;
+}
+
+.account-row {
+  display:flex;
+  justify-content:space-between;
+  gap:15px;
+  padding:13px 0;
+  border-bottom:1px solid rgba(179,207,229,.1);
+  font-size:14px;
+}
+
+.account-row:last-child {
+  border-bottom:0;
+}
+
+.account-row span:first-child {
+  color:var(--muted);
+}
+
+.account-row span:last-child {
+  text-align:right;
+  overflow-wrap:anywhere;
+}
+
+.role {
+  color:var(--light);
+  font-weight:bold;
+  text-transform:uppercase;
+}
+
+.field {
+  margin-bottom:16px;
+}
+
+.field label {
+  display:block;
+  font-size:13px;
+  margin-bottom:8px;
+  color:var(--light);
+}
+
+.field input {
+  width:100%;
+  padding:13px 14px;
+  border-radius:9px;
+  outline:none;
+  border:1px solid rgba(179,207,229,.2);
+  background:rgba(5,15,30,.55);
+  color:var(--white);
+  font-size:14px;
+}
+
+.field input:focus {
+  border-color:var(--medium);
+}
+
+.btn {
+  border:0;
+  padding:12px 19px;
+  border-radius:9px;
+  background:var(--medium);
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+  font-size:13px;
+  transition:.2s;
+}
+
+.btn:hover {
+  background:#5c91ba;
+}
+
+.btn:disabled {
+  opacity:.5;
+  cursor:not-allowed;
+}
+
+.btn-danger {
+  background:rgba(239,100,100,.15);
+  border:1px solid rgba(239,100,100,.4);
+  color:#ff9b9b;
+}
+
+.btn-danger:hover {
+  background:rgba(239,100,100,.25);
+}
+
+.message {
+  display:none;
+  padding:12px 14px;
+  border-radius:9px;
+  margin-bottom:16px;
+  font-size:13px;
+  line-height:1.5;
+  overflow-wrap:anywhere;
+}
+
+.message.success {
+  display:block;
+  color:#51d6a0;
+  background:rgba(81,214,160,.1);
+  border:1px solid rgba(81,214,160,.2);
+}
+
+.message.error {
+  display:block;
+  color:#ff9999;
+  background:rgba(239,100,100,.1);
+  border:1px solid rgba(239,100,100,.2);
+}
+
+.loading {
+  text-align:center;
+  padding:70px 15px;
+  color:var(--light);
+}
+
+.footer {
+  text-align:center;
+  padding:25px 10px;
+  color:var(--muted);
+  font-size:12px;
+}
+
+@media(max-width:600px) {
+  .container {
+    margin-top:25px;
+  }
+
+  .page-heading h1 {
+    font-size:25px;
+  }
+
+  .card {
+    padding:18px;
+  }
+
+  .account-row {
+    font-size:12px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+  <a href="admin-dashboard.html" class="logo">ECHO<span>X</span></a>
+  <a href="admin-dashboard.html" class="back-link">← Dashboard</a>
+</header>
+
+<main class="container">
+
+  <div id="loading" class="loading">
+    Verifying administrator access...
+  </div>
+
+  <div id="settingsContent" style="display:none">
+
+    <div class="page-heading">
+      <h1>Settings</h1>
+      <p>Manage your ECHOX administrator account and security.</p>
+    </div>
+
+    <section class="card">
+      <h2>Administrator Account</h2>
+      <p class="description">
+        Information about your currently authenticated administrator account.
+      </p>
+
+      <div class="account-row">
+        <span>Email</span>
+        <span id="accountEmail">Loading...</span>
+      </div>
+
+      <div class="account-row">
+        <span>User ID</span>
+        <span id="accountId">Loading...</span>
+      </div>
+
+      <div class="account-row">
+        <span>Role</span>
+        <span class="role" id="accountRole">Loading...</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Change Password</h2>
+      <p class="description">
+        Update the password for your current administrator account.
+      </p>
+
+      <div id="passwordMessage" class="message"></div>
+
+      <form id="passwordForm">
+
+        <div class="field">
+          <label for="newPassword">New Password</label>
+          <input
+            type="password"
+            id="newPassword"
+            minlength="8"
+            autocomplete="new-password"
+            placeholder="Enter new password"
+            required
+          >
+        </div>
+
+        <div class="field">
+          <label for="confirmPassword">Confirm New Password</label>
+          <input
+            type="password"
+            id="confirmPassword"
+            minlength="8"
+            autocomplete="new-password"
+            placeholder="Confirm new password"
+            required
+          >
+        </div>
+
+        <button type="submit" class="btn" id="passwordButton">
+          Update Password
+        </button>
+
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Sign Out</h2>
+      <p class="description">
+        Sign out of your ECHOX administrator account on this device.
+      </p>
+
+      <button class="btn btn-danger" id="signOutButton">
+        Sign Out
+      </button>
+    </section>
+
+  </div>
+
+</main>
+
+<footer class="footer">
+  © <span id="year"></span> ECHOX. All rights reserved.
+</footer>
+
+<script>
+"use strict";
+
+/* SUPABASE CONFIGURATION */
+
+const SUPABASE_URL =
+  "https://qpbwoeomaqhmbuvgfmwu.supabase.co";
+
+const SUPABASE_KEY =
+  "sb_publishable_oJSarwuE35OUNOOz71FPPg_uc_GcfRg";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const loading = document.getElementById("loading");
+const settingsContent = document.getElementById("settingsContent");
+
+let currentUser = null;
+let currentRole = null;
+let authVerified = false;
+let redirecting = false;
+
+document.getElementById("year").textContent =
+  new Date().getFullYear();
+
+/* REDIRECT HELPER */
+
+function redirectToLogin() {
+  if (redirecting) return;
+
+  redirecting = true;
+  authVerified = false;
+
+  document.body.classList.remove("auth-ready");
+
+  window.location.replace("admin-login.html");
+}
+
+/* VERIFY CURRENT AUTHENTICATED ADMIN */
+
+async function verifyAdminAccess() {
+  try {
+    const {
+      data: { session },
+      error: sessionError
+    } = await db.auth.getSession();
+
+    if (sessionError || !session) {
+      redirectToLogin();
+      return false;
+    }
+
+    const {
+      data: { user },
+      error: userError
+    } = await db.auth.getUser();
+
+    if (userError || !user || user.id !== session.user.id) {
+      redirectToLogin();
+      return false;
+    }
+
+    currentUser = user;
+
+    const {
+      data: hasAdminRole,
+      error: roleError
+    } = await db.rpc("has_role", {
+      required_roles: ["owner", "admin", "support"]
+    });
+
+    if (roleError || hasAdminRole !== true) {
+      redirectToLogin();
+      return false;
+    }
+
+    const {
+      data: roleRows,
+      error: rolesError
+    } = await db
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", currentUser.id);
+
+    if (rolesError) {
+      throw rolesError;
+    }
+
+    const roles = (roleRows || []).map(item =>
+      String(item.role).toLowerCase()
+    );
+
+    if (roles.includes("owner")) {
+      currentRole = "owner";
+    } else if (roles.includes("admin")) {
+      currentRole = "admin";
+    } else if (roles.includes("support")) {
+      currentRole = "support";
+    } else {
+      redirectToLogin();
+      return false;
+    }
+
+    displayAccount();
+
+    authVerified = true;
+
+    loading.style.display = "none";
+    settingsContent.style.display = "block";
+
+    document.body.classList.add("auth-ready");
+
+    return true;
+
+  } catch (error) {
+    console.error("Admin authentication error:", error);
+
+    authVerified = false;
+
+    loading.textContent =
+      "Unable to verify administrator access. Please try again.";
+
+    return false;
+  }
+}
+
+/* REVALIDATE BEFORE SENSITIVE ACTIONS */
+
+async function ensureAdminSession() {
+  if (redirecting) return false;
+
+  try {
+    const {
+      data: { session },
+      error: sessionError
+    } = await db.auth.getSession();
+
+    if (sessionError || !session || !currentUser) {
+      redirectToLogin();
+      return false;
+    }
+
+    const {
+      data: { user },
+      error: userError
+    } = await db.auth.getUser();
+
+    if (
+      userError ||
+      !user ||
+      user.id !== currentUser.id ||
+      user.id !== session.user.id
+    ) {
+      redirectToLogin();
+      return false;
+    }
+
+    const {
+      data: hasAdminRole,
+      error: roleError
+    } = await db.rpc("has_role", {
+      required_roles: ["owner", "admin", "support"]
+    });
+
+    if (roleError || hasAdminRole !== true) {
+      redirectToLogin();
+      return false;
+    }
+
+    return true;
+
+  } catch (error) {
+    console.error("Admin session verification error:", error);
+    redirectToLogin();
+    return false;
+  }
+}
+
+/* DISPLAY ACCOUNT INFORMATION */
+
+function displayAccount() {
+  document.getElementById("accountEmail").textContent =
+    currentUser.email || "Not available";
+
+  document.getElementById("accountId").textContent =
+    currentUser.id;
+
+  document.getElementById("accountRole").textContent =
+    currentRole;
+}
+
+/* MESSAGE HELPER */
+
+function showMessage(element, message, type) {
+  element.textContent = message;
+  element.className = "message " + type;
+}
+
+/* CHANGE PASSWORD */
+
+document.getElementById("passwordForm")
+.addEventListener("submit", async function(event) {
+
+  event.preventDefault();
+
+  const message = document.getElementById("passwordMessage");
+  const button = document.getElementById("passwordButton");
+
+  message.textContent = "";
+  message.className = "message";
+
+  if (button.disabled) return;
+
+  const password =
+    document.getElementById("newPassword").value;
+
+  const confirmPassword =
+    document.getElementById("confirmPassword").value;
+
+  if (password.length < 8) {
+    showMessage(
+      message,
+      "Password must contain at least 8 characters.",
+      "error"
+    );
+    return;
+  }
+
+  if (password !== confirmPassword) {
+    showMessage(
+      message,
+      "Passwords do not match.",
+      "error"
+    );
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Verifying...";
+
+  try {
+    const authorized = await ensureAdminSession();
+
+    if (!authorized) return;
+
+    button.textContent = "Updating...";
+
+    const { error } = await db.auth.updateUser({
+      password: password
+    });
+
+    if (error) {
+      throw error;
+    }
+
+    showMessage(
+      message,
+      "Your password has been updated successfully.",
+      "success"
+    );
+
+    document.getElementById("passwordForm").reset();
+
+  } catch (error) {
+    console.error("Password update error:", error);
+
+    showMessage(
+      message,
+      "Password update failed: " + error.message,
+      "error"
+    );
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "Update Password";
+  }
+});
+
+/* SIGN OUT */
+
+document.getElementById("signOutButton")
+.addEventListener("click", async function() {
+
+  if (this.disabled) return;
+
+  const confirmed = confirm(
+    "Are you sure you want to sign out?"
+  );
+
+  if (!confirmed) return;
+
+  this.disabled = true;
+  this.textContent = "Signing out...";
+
+  try {
+    const { error } = await db.auth.signOut();
+
+    if (error) {
+      throw error;
+    }
+
+    redirectToLogin();
+
+  } catch (error) {
+    console.error("Sign out error:", error);
+
+    alert("Sign out failed: " + error.message);
+
+    this.disabled = false;
+    this.textContent = "Sign Out";
+  }
+});
+
+/* AUTOMATIC AUTHENTICATION MONITOR */
+
+db.auth.onAuthStateChange((event, session) => {
+
+  if (redirecting) return;
+
+  if (
+    event === "SIGNED_OUT" ||
+    !session ||
+    (currentUser && session.user.id !== currentUser.id)
+  ) {
+    redirectToLogin();
+  }
+});
+
+/* START */
+
+verifyAdminAccess();
+
+</script>
+</body>
+</html>

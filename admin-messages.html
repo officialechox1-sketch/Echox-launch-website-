@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Messages | ECHOX Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{
+ --navy:#0A1931;--blue:#1A3D63;--medium:#4A7FA7;
+ --light:#B3CFE5;--white:#F6FAFD;--muted:#91A8BC;
+ --border:rgba(179,207,229,.15);
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:Arial,sans-serif;color:var(--white)}
+body{
+ visibility:hidden;
+ background:radial-gradient(circle at 50% 40%,rgba(74,127,167,.16),transparent 38%),
+ linear-gradient(145deg,#071326,var(--navy),#102947);
+}
+body.auth-ready{visibility:visible}
+button,input,textarea,select{font:inherit}
+button,a{-webkit-tap-highlight-color:transparent}
+.layout{display:flex;min-height:100vh}
+.sidebar{
+ width:235px;flex-shrink:0;padding:24px 16px;
+ background:rgba(5,17,35,.82);border-right:1px solid var(--border);
+ display:flex;flex-direction:column;
+}
+.brand{font-size:25px;font-weight:900;letter-spacing:3px;padding:8px 12px 28px}
+.brand span{color:var(--light)}
+.nav-label{font-size:10px;color:var(--muted);letter-spacing:2px;padding:10px 12px}
+.nav a{
+ display:block;text-decoration:none;color:var(--muted);
+ padding:12px;border-radius:9px;margin:3px 0;font-size:13px;
+ white-space:nowrap;
+}
+.nav a:hover,.nav a.active{background:rgba(74,127,167,.2);color:white}
+.sidebar-bottom{margin-top:auto}
+.main{flex:1;min-width:0;padding:26px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}
+h1{font-size:26px;margin:0 0 7px}
+.subtitle{font-size:13px;color:var(--muted)}
+.admin-tag{
+ font-size:11px;color:var(--light);border:1px solid var(--border);
+ padding:10px 14px;border-radius:20px;white-space:nowrap;
+}
+.workspace{
+ display:grid;grid-template-columns:310px minmax(0,1fr);
+ height:calc(100vh - 125px);min-height:520px;
+ border:1px solid var(--border);border-radius:16px;overflow:hidden;
+ background:rgba(7,19,38,.5);
+}
+.conversations{border-right:1px solid var(--border);display:flex;flex-direction:column;min-width:0}
+.list-head{padding:16px;border-bottom:1px solid var(--border)}
+.list-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px;font-weight:bold;font-size:14px}
+.count{font-size:11px;color:var(--light);background:rgba(74,127,167,.2);padding:5px 9px;border-radius:20px}
+.search,.filter{
+ width:100%;padding:11px 12px;color:white;background:rgba(255,255,255,.045);
+ border:1px solid var(--border);border-radius:9px;outline:none;font-size:12px;
+}
+.search:focus,.filter:focus,textarea:focus{border-color:var(--medium)}
+.filter{margin-top:9px}
+select option{background:var(--navy)}
+.conversation-list{overflow-y:auto;flex:1}
+.conversation{
+ padding:14px 15px;border-bottom:1px solid rgba(179,207,229,.07);
+ cursor:pointer;transition:.2s;
+}
+.conversation:hover,.conversation.active{background:rgba(74,127,167,.17)}
+.conv-top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.conv-name{font-size:13px;font-weight:bold;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.conv-time{font-size:10px;color:var(--muted);white-space:nowrap}
+.conv-subject{font-size:11px;color:var(--light);margin-top:6px}
+.conv-preview{font-size:11px;color:var(--muted);margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.unread-dot{display:inline-block;width:7px;height:7px;background:#72c5ff;border-radius:50%;margin-right:6px}
+.thread{display:flex;flex-direction:column;min-width:0;min-height:0}
+.thread-head{
+ flex-shrink:0;padding:14px 17px;border-bottom:1px solid var(--border);
+ display:flex;align-items:center;justify-content:space-between;gap:12px;
+}
+.person{display:flex;align-items:center;gap:11px;min-width:0;flex:1}
+.avatar{
+ width:42px;height:42px;flex-shrink:0;border-radius:50%;
+ background:linear-gradient(135deg,var(--medium),var(--blue));
+ display:grid;place-items:center;font-weight:bold;font-size:16px;
+}
+.person-info{min-width:0}
+.person-name{font-size:14px;font-weight:bold;overflow-wrap:anywhere}
+.person-meta{font-size:11px;color:var(--muted);margin-top:5px;overflow-wrap:anywhere;line-height:1.4}
+.actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.btn{
+ display:inline-flex;align-items:center;justify-content:center;
+ text-decoration:none;border:1px solid var(--border);
+ background:rgba(74,127,167,.18);color:var(--white);
+ padding:10px 15px;border-radius:9px;font-size:12px;min-height:39px;
+}
+.btn:hover{background:rgba(74,127,167,.35)}
+.btn.primary{background:var(--medium);border-color:var(--medium)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.back{width:38px;height:38px;min-height:38px;padding:0;font-size:17px}
+.mobile-back{display:none}
+.status{
+ display:inline-block;font-size:10px;padding:4px 8px;border-radius:15px;
+ background:rgba(74,127,167,.2);color:var(--light);
+}
+.status.closed{background:rgba(150,150,150,.15);color:#aaa}
+.messages{
+ flex:1;min-height:0;overflow-y:auto;padding:20px;
+ display:flex;flex-direction:column;gap:13px;
+ overscroll-behavior:contain;
+}
+.message-row{display:flex;flex-direction:column;max-width:78%;align-self:flex-start}
+.message-row.mine{align-self:flex-end;align-items:flex-end}
+.bubble{
+ padding:12px 15px;border-radius:13px 13px 13px 3px;
+ background:rgba(74,127,167,.2);border:1px solid var(--border);
+ font-size:14px;line-height:1.5;overflow-wrap:anywhere;white-space:pre-wrap;
+}
+.mine .bubble{background:rgba(26,61,99,.85);border-radius:13px 13px 3px 13px}
+.msg-time{font-size:10px;color:var(--muted);margin-top:5px}
+.attachment{font-size:11px;color:var(--light);display:block;margin-top:8px}
+.composer{
+ flex-shrink:0;padding:14px 17px;
+ border-top:1px solid var(--border);background:rgba(7,19,38,.55);
+}
+.composer textarea{
+ display:block;width:100%;min-height:65px;max-height:120px;resize:vertical;
+ padding:12px 14px;color:white;background:rgba(255,255,255,.045);
+ border:1px solid var(--border);border-radius:11px;outline:none;
+ font-size:14px;line-height:1.5;
+}
+.compose-bottom{
+ display:flex;justify-content:space-between;align-items:center;
+ gap:12px;margin-top:11px;
+}
+.hint{font-size:10px;color:var(--muted);line-height:1.5;max-width:65%}
+.empty{margin:auto;text-align:center;color:var(--muted);padding:25px;font-size:13px;line-height:1.6}
+.empty strong{display:block;color:var(--light);font-size:15px;margin-bottom:8px}
+.loading{padding:25px;text-align:center;color:var(--muted);font-size:12px}
+.toast{
+ position:fixed;right:20px;bottom:20px;background:#163b5e;color:white;
+ border:1px solid var(--border);padding:12px 16px;border-radius:10px;
+ font-size:12px;z-index:20;display:none;max-width:320px;
+}
+@media(max-width:900px){
+ .sidebar{width:190px}
+ .main{padding:18px}
+ .workspace{grid-template-columns:270px minmax(0,1fr)}
+ .thread-head{flex-wrap:wrap}
+}
+@media(max-width:650px){
+ html,body{height:100%;overflow:hidden}
+ .layout{display:flex;flex-direction:column;height:100dvh;min-height:0}
+ .sidebar{
+  width:100%;flex-shrink:0;padding:10px 13px;
+  display:block;border-right:0;border-bottom:1px solid var(--border);
+ }
+ .brand{padding:3px 5px 10px;font-size:21px}
+ .nav{display:flex;gap:3px;overflow-x:auto;scrollbar-width:none}
+ .nav::-webkit-scrollbar{display:none}
+ .nav-label,.sidebar-bottom{display:none}
+ .nav a{white-space:nowrap;padding:9px 11px;font-size:11px;margin:0}
+ .main{
+  flex:1;min-height:0;overflow:hidden;
+  padding:15px 12px 12px;display:flex;flex-direction:column;
+ }
+ .topbar{flex-shrink:0;margin-bottom:13px;align-items:center}
+ h1{font-size:25px}
+ .subtitle{font-size:12px}
+ .admin-tag{font-size:9px;padding:9px 10px}
+ .workspace{
+  flex:1;min-height:0;height:auto;display:block;
+  position:relative;border-radius:14px;
+ }
+ .conversations{height:100%;border-right:0}
+ .thread{display:none;height:100%;width:100%}
+ .workspace.show-thread .conversations{display:none}
+ .workspace.show-thread .thread{display:flex}
+ .thread-head{
+  flex-shrink:0;display:grid;
+  grid-template-columns:38px minmax(0,1fr);
+  grid-template-rows:auto auto;
+  gap:10px;padding:12px;
+  align-items:center;
+ }
+ .mobile-back{display:inline-flex;grid-column:1;grid-row:1}
+ .person{grid-column:2;grid-row:1;min-width:0}
+ .avatar{width:39px;height:39px}
+ .person-name{font-size:14px}
+ .person-meta{font-size:10px}
+ .actions{
+  grid-column:1 / -1;grid-row:2;
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:9px;width:100%;
+ }
+ .actions .btn{width:100%;min-height:40px}
+ .messages{padding:14px 12px;gap:12px}
+ .message-row{max-width:88%}
+ .bubble{font-size:14px;padding:11px 13px}
+ .composer{padding:11px 12px 12px}
+ .composer textarea{min-height:58px;max-height:100px;font-size:14px}
+ .compose-bottom{gap:8px;margin-top:9px}
+ .hint{font-size:9px;max-width:58%}
+ .compose-bottom .btn{min-width:105px;padding:10px 12px}
+ .mobile-back{display:inline-flex}
+}
+@media(max-width:380px){
+ .main{padding-left:9px;padding-right:9px}
+ .topbar{gap:6px}
+ h1{font-size:22px}
+ .admin-tag{font-size:8px;padding:8px}
+ .hint{font-size:8px}
+ .compose-bottom .btn{min-width:94px;font-size:11px}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+ <aside class="sidebar">
+  <div class="brand">ECHO<span>X</span></div>
+  <div class="nav-label">ADMIN PANEL</div>
+  <nav class="nav">
+   <a href="admin-dashboard.html">Dashboard</a>
+   <a href="admin-users.html">Users</a>
+   <a href="admin-websites.html">Websites</a>
+   <a href="admin-projects.html">Projects</a>
+   <a href="admin-enquiries.html">Enquiries</a>
+   <a class="active" href="admin-messages.html">Messages</a>
+   <a href="admin-notifications.html">Notifications</a>
+   <a href="admin-analytics.html">Analytics</a>
+   <a href="admin-settings.html">Settings</a>
+  </nav>
+  <div class="sidebar-bottom nav">
+   <a href="index.html">View Website ↗</a>
+   <a href="#" id="logoutBtn">Sign Out</a>
+  </div>
+ </aside>
+ <main class="main">
+  <header class="topbar">
+   <div>
+    <h1>Messages</h1>
+    <div class="subtitle">Customer support conversations</div>
+   </div>
+   <div class="admin-tag">ECHOX ADMIN</div>
+  </header>
+  <section class="workspace" id="workspace">
+   <div class="conversations">
+    <div class="list-head">
+     <div class="list-title">
+      Conversations
+      <span class="count" id="conversationCount">0</span>
+     </div>
+     <input class="search" id="searchInput" placeholder="Search customers or messages...">
+     <select class="filter" id="statusFilter">
+      <option value="all">All conversations</option>
+      <option value="open">Open</option>
+      <option value="closed">Closed</option>
+     </select>
+    </div>
+    <div class="conversation-list" id="conversationList">
+     <div class="loading">Loading conversations...</div>
+    </div>
+   </div>
+   <div class="thread" id="thread">
+    <div class="empty">
+     <strong>Select a conversation</strong>
+     Choose a customer conversation to read and reply.
+    </div>
+   </div>
+  </section>
+ </main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const SUPABASE_URL="https://qpbwoeomaqhmbuvgfmwu.supabase.co";
+const SUPABASE_KEY="sb_publishable_oJSarwuE35OUNOOz71FPPg_uc_GcfRg";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let currentUser=null;
+let currentConversation=null;
+let conversations=[];
+let profiles={};
+let messages=[];
+let realtimeChannel=null;
+let listChannel=null;
+let sending=false;
+let authRedirecting=false;
+let pageReady=false;
+let conversationRequest=0;
+
+const $=id=>document.getElementById(id);
+
+function toast(message){
+ const el=$("toast");
+ el.textContent=message;
+ el.style.display="block";
+ clearTimeout(toast.timer);
+ toast.timer=setTimeout(()=>el.style.display="none",3200);
+}
+function esc(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+function initials(name){
+ return (name||"Customer").trim().split(/\s+/).slice(0,2)
+  .map(x=>x[0]||"").join("").toUpperCase()||"C";
+}
+function dateLabel(value){
+ if(!value)return "";
+ const d=new Date(value);
+ return isNaN(d)?"":d.toLocaleDateString([],{day:"numeric",month:"short"});
+}
+function timeLabel(value){
+ if(!value)return "";
+ const d=new Date(value);
+ return isNaN(d)?"":d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+}
+function profileFor(id){return profiles[id]||{}}
+function getPhone(id){
+ const p=profileFor(id);
+ return (p.country_code||"")+(p.phone||"");
+}
+
+function redirectToAdminLogin(){
+ if(authRedirecting)return;
+ authRedirecting=true;
+ pageReady=false;
+ document.body.classList.remove("auth-ready");
+ if(realtimeChannel)db.removeChannel(realtimeChannel);
+ if(listChannel)db.removeChannel(listChannel);
+ location.replace("admin-login.html");
+}
+
+async function ensureAdminSession(){
+ if(authRedirecting)return false;
+
+ const {data:{session},error:sessionError}=await db.auth.getSession();
+ if(sessionError||!session){
+  redirectToAdminLogin();
+  return false;
+ }
+
+ const {data:{user},error:userError}=await db.auth.getUser();
+ if(userError||!user||user.id!==session.user.id){
+  redirectToAdminLogin();
+  return false;
+ }
+
+ const {data:allowed,error:roleError}=await db.rpc("has_role",{
+  required_roles:["owner","admin","support"]
+ });
+
+ if(roleError){
+  console.error("Admin role verification:",roleError);
+  toast("Unable to verify admin permissions. Please try again.");
+  return false;
+ }
+
+ if(allowed!==true){
+  await db.auth.signOut();
+  redirectToAdminLogin();
+  return false;
+ }
+
+ currentUser=user;
+ return true;
+}
+
+async function checkAdmin(){
+ const allowed=await ensureAdminSession();
+ if(!allowed)return false;
+ document.body.classList.add("auth-ready");
+ pageReady=true;
+ return true;
+}
+
+async function loadProfiles(userIds){
+ if(!await ensureAdminSession())return;
+
+ const ids=[...new Set(userIds.filter(Boolean))];
+ if(!ids.length)return;
+
+ const {data,error}=await db.from("profiles")
+  .select("id,full_name,email,phone,country_code")
+  .in("id",ids);
+
+ if(error){
+  console.error("Profile lookup:",error);
+  return;
+ }
+ (data||[]).forEach(p=>profiles[p.id]=p);
+}
+
+async function loadConversations(){
+ if(!pageReady||!await ensureAdminSession())return;
+
+ const {data,error}=await db.from("conversations")
+  .select("id,user_id,assigned_admin_id,subject,status,last_message_at,created_at")
+  .order("last_message_at",{ascending:false})
+  .limit(300);
+
+ if(error){
+  console.error(error);
+  $("conversationList").innerHTML=
+   '<div class="empty">Unable to load conversations. Check the conversations SELECT policy.</div>';
+  return;
+ }
+
+ conversations=data||[];
+ await loadProfiles(conversations.map(c=>c.user_id));
+ if(!pageReady||!await ensureAdminSession())return;
+
+ await loadLastMessages();
+ renderConversations();
+}
+
+async function loadLastMessages(){
+ const ids=conversations.map(c=>c.id);
+ if(!ids.length)return;
+ if(!await ensureAdminSession())return;
+
+ const {data,error}=await db.from("messages")
+  .select("conversation_id,message_text,created_at,sender_id,read_at")
+  .in("conversation_id",ids)
+  .order("created_at",{ascending:false})
+  .limit(500);
+
+ if(error){
+  console.error("Last messages:",error);
+  return;
+ }
+
+ const latest={};
+ (data||[]).forEach(m=>{
+  if(!latest[m.conversation_id])latest[m.conversation_id]=m;
+ });
+ conversations.forEach(c=>c.lastMessage=latest[c.id]||null);
+}
+
+function renderConversations(){
+ if(!pageReady)return;
+
+ const query=$("searchInput").value.trim().toLowerCase();
+ const status=$("statusFilter").value;
+
+ const filtered=conversations.filter(c=>{
+  if(status!=="all"&&(c.status||"open")!==status)return false;
+  const p=profileFor(c.user_id);
+  const last=c.lastMessage?.message_text||"";
+  return [p.full_name,p.email,c.subject,last].join(" ").toLowerCase().includes(query);
+ });
+
+ $("conversationCount").textContent=filtered.length;
+
+ if(!filtered.length){
+  $("conversationList").innerHTML='<div class="empty">No conversations found.</div>';
+  return;
+ }
+
+ $("conversationList").innerHTML=filtered.map(c=>{
+  const p=profileFor(c.user_id);
+  const last=c.lastMessage;
+  const unread=last&&last.sender_id!==currentUser.id&&!last.read_at;
+  const selected=currentConversation?.id===c.id;
+
+  return `<div class="conversation ${selected?"active":""}" data-id="${esc(c.id)}">
+   <div class="conv-top">
+    <div class="conv-name">${unread?'<span class="unread-dot"></span>':""}${esc(p.full_name||p.email||"Customer")}</div>
+    <span class="conv-time">${esc(dateLabel(c.last_message_at||c.created_at))}</span>
+   </div>
+   <div class="conv-subject">${esc(c.subject||"Customer Support")} · ${esc(c.status||"open")}</div>
+   <div class="conv-preview">${esc(last?.message_text||"No messages yet")}</div>
+  </div>`;
+ }).join("");
+
+ $("conversationList").querySelectorAll(".conversation").forEach(el=>{
+  el.addEventListener("click",()=>openConversation(el.dataset.id));
+ });
+}
+
+async function openConversation(id){
+ if(!pageReady||!await ensureAdminSession())return;
+
+ const c=conversations.find(x=>x.id===id);
+ if(!c)return;
+
+ const requestId=++conversationRequest;
+ currentConversation=c;
+ messages=[];
+ $("workspace").classList.add("show-thread");
+ renderConversations();
+ $("thread").innerHTML='<div class="loading">Loading messages...</div>';
+
+ const {data,error}=await db.from("messages")
+  .select("id,conversation_id,sender_id,message_text,attachment_url,read_at,created_at")
+  .eq("conversation_id",id)
+  .order("created_at",{ascending:true})
+  .limit(500);
+
+ if(error){
+  console.error(error);
+  if(requestId===conversationRequest){
+   $("thread").innerHTML='<div class="empty">Unable to load messages. Check the messages SELECT policy.</div>';
+  }
+  return;
+ }
+
+ if(requestId!==conversationRequest||currentConversation?.id!==id)return;
+ if(!await ensureAdminSession())return;
+
+ messages=data||[];
+ await markIncomingMessagesRead();
+
+ if(requestId!==conversationRequest||currentConversation?.id!==id)return;
+ renderThread();
+ subscribeToMessages(id);
+}
+
+async function markIncomingMessagesRead(){
+ if(!currentConversation||!await ensureAdminSession())return;
+
+ const unread=messages.filter(m=>m.sender_id!==currentUser.id&&!m.read_at);
+ for(const msg of unread){
+  if(!await ensureAdminSession())return;
+
+  const {error}=await db.rpc("mark_message_read",{p_message_id:msg.id});
+  if(error)console.warn("Could not mark message read:",error);
+  else msg.read_at=new Date().toISOString();
+ }
+}
+
+function renderThread(){
+ if(!currentConversation||!pageReady)return;
+
+ const c=currentConversation;
+ const p=profileFor(c.user_id);
+ const phone=getPhone(c.user_id).replace(/[^\d+]/g,"");
+ const isClosed=c.status==="closed";
+
+ $("thread").innerHTML=`
+  <div class="thread-head">
+   <button class="btn back mobile-back" id="backBtn" aria-label="Back to conversations">←</button>
+   <div class="person">
+    <div class="avatar">${esc(initials(p.full_name||p.email))}</div>
+    <div class="person-info">
+     <div class="person-name">${esc(p.full_name||"Customer")}</div>
+     <div class="person-meta">${esc(p.email||"No email")}<br>
+      <span class="status ${isClosed?"closed":""}">${esc(c.status||"open")}</span>
+     </div>
+    </div>
+   </div>
+   <div class="actions">
+    ${phone?`<a class="btn" href="tel:${esc(phone)}">☎ Call Customer</a>`:""}
+    <button class="btn" id="toggleStatusBtn">${isClosed?"Reopen":"Close Conversation"}</button>
+   </div>
+  </div>
+  <div class="messages" id="messageArea">
+   ${messages.length?messages.map(renderMessage).join(""):
+   '<div class="empty">No messages in this conversation yet.</div>'}
+  </div>
+  <div class="composer">
+   <textarea id="replyText" placeholder="${isClosed?"Reopen this conversation to reply...":"Write your reply..."}" ${isClosed?"disabled":""}></textarea>
+   <div class="compose-bottom">
+    <span class="hint">Your reply will be saved and visible to the customer.</span>
+    <button class="btn primary" id="sendBtn" ${isClosed?"disabled":""}>Send Reply ↗</button>
+   </div>
+  </div>`;
+
+ $("backBtn")?.addEventListener("click",()=>{
+  $("workspace").classList.remove("show-thread");
+ });
+ $("sendBtn")?.addEventListener("click",sendReply);
+ $("toggleStatusBtn")?.addEventListener("click",toggleConversationStatus);
+
+ $("replyText")?.addEventListener("keydown",e=>{
+  if(e.key==="Enter"&&!e.shiftKey){
+   e.preventDefault();
+   sendReply();
+  }
+ });
+ scrollMessages();
+}
+
+function renderMessage(m){
+ const mine=m.sender_id===currentUser.id;
+ const p=profileFor(currentConversation.user_id);
+ const sender=mine?"ECHOX Admin":(p.full_name||"Customer");
+
+ return `<div class="message-row ${mine?"mine":""}">
+  <div class="bubble">${esc(m.message_text)}
+   ${m.attachment_url?`<a class="attachment" href="${esc(m.attachment_url)}" target="_blank" rel="noopener noreferrer">Open attachment ↗</a>`:""}
+  </div>
+  <div class="msg-time">${esc(sender)} · ${esc(timeLabel(m.created_at))}</div>
+ </div>`;
+}
+
+function scrollMessages(){
+ const area=$("messageArea");
+ if(area)area.scrollTop=area.scrollHeight;
+}
+
+async function sendReply(){
+ if(sending||!currentConversation||!pageReady)return;
+ if(!await ensureAdminSession())return;
+
+ const box=$("replyText");
+ const textValue=box?.value.trim();
+ if(!textValue)return;
+
+ if(currentConversation.status==="closed"){
+  toast("Reopen this conversation first.");
+  return;
+ }
+
+ const conversationId=currentConversation.id;
+ sending=true;
+
+ const sendButton=$("sendBtn");
+ if(sendButton){
+  sendButton.disabled=true;
+  sendButton.textContent="Sending...";
+ }
+
+ try{
+  if(!await ensureAdminSession())return;
+  if(currentConversation?.id!==conversationId)return;
+
+  const {data,error}=await db.from("messages").insert({
+   conversation_id:conversationId,
+   sender_id:currentUser.id,
+   message_text:textValue
+  }).select("id,conversation_id,sender_id,message_text,attachment_url,read_at,created_at").single();
+
+  if(error){
+   console.error(error);
+   toast("Message could not be sent. Check INSERT policy and permissions.");
+   return;
+  }
+
+  if(currentConversation?.id!==conversationId)return;
+
+  if(!messages.some(m=>m.id===data.id))messages.push(data);
+
+  const {error:updateError}=await db.from("conversations")
+   .update({last_message_at:data.created_at})
+   .eq("id",conversationId);
+
+  if(updateError)console.warn("Conversation timestamp update:",updateError);
+
+  const c=conversations.find(x=>x.id===conversationId);
+  if(c){
+   c.last_message_at=data.created_at;
+   c.lastMessage=data;
+  }
+
+  if($("replyText"))$("replyText").value="";
+  renderThread();
+  renderConversations();
+ }finally{
+  sending=false;
+  if($("sendBtn")){
+   $("sendBtn").disabled=currentConversation?.status==="closed";
+   $("sendBtn").textContent="Send Reply ↗";
+  }
+ }
+}
+
+async function toggleConversationStatus(){
+ if(!currentConversation||!pageReady)return;
+ if(!await ensureAdminSession())return;
+
+ const conversationId=currentConversation.id;
+ const newStatus=currentConversation.status==="closed"?"open":"closed";
+
+ const {data,error}=await db.from("conversations")
+  .update({status:newStatus})
+  .eq("id",conversationId)
+  .select("id,status")
+  .maybeSingle();
+
+ if(error||!data){
+  console.error(error);
+  toast("Could not update status. Check conversation UPDATE policy.");
+  return;
+ }
+
+ if(currentConversation?.id!==conversationId)return;
+
+ currentConversation.status=data.status;
+ const c=conversations.find(x=>x.id===conversationId);
+ if(c)c.status=data.status;
+
+ renderThread();
+ renderConversations();
+ toast("Conversation "+data.status+".");
+}
+
+function subscribeToMessages(id){
+ if(realtimeChannel){
+  db.removeChannel(realtimeChannel);
+  realtimeChannel=null;
+ }
+
+ realtimeChannel=db.channel("admin-messages-"+id)
+  .on("postgres_changes",{
+   event:"INSERT",schema:"public",table:"messages",
+   filter:"conversation_id=eq."+id
+  },async payload=>{
+   if(!pageReady||currentConversation?.id!==id)return;
+   if(!await ensureAdminSession())return;
+
+   const msg=payload.new;
+   if(!messages.some(m=>m.id===msg.id)){
+    messages.push(msg);
+
+    if(msg.sender_id!==currentUser.id){
+     const {error}=await db.rpc("mark_message_read",{p_message_id:msg.id});
+     if(!error)msg.read_at=new Date().toISOString();
+    }
+
+    if(currentConversation?.id!==id)return;
+    renderThread();
+
+    const c=conversations.find(x=>x.id===id);
+    if(c){
+     c.last_message_at=msg.created_at;
+     c.lastMessage=msg;
+     renderConversations();
+    }
+   }
+  })
+  .subscribe(status=>{
+   if(status==="CHANNEL_ERROR")console.warn("Realtime message channel error");
+  });
+}
+
+async function logout(){
+ if(realtimeChannel)await db.removeChannel(realtimeChannel);
+ if(listChannel)await db.removeChannel(listChannel);
+
+ const {error}=await db.auth.signOut();
+ if(error){
+  console.error("Sign out error:",error);
+  toast("Unable to sign out. Please try again.");
+  return;
+ }
+ redirectToAdminLogin();
+}
+
+$("logoutBtn").addEventListener("click",e=>{
+ e.preventDefault();
+ logout();
+});
+$("searchInput").addEventListener("input",renderConversations);
+$("statusFilter").addEventListener("change",renderConversations);
+
+db.auth.onAuthStateChange((event,session)=>{
+ if(!pageReady)return;
+ if(event==="SIGNED_OUT"||!session||session.user.id!==currentUser?.id){
+  redirectToAdminLogin();
+ }
+});
+
+(async()=>{
+ const allowed=await checkAdmin();
+ if(!allowed)return;
+
+ await loadConversations();
+ if(!pageReady)return;
+
+ listChannel=db.channel("admin-conversation-list")
+  .on("postgres_changes",{
+   event:"*",schema:"public",table:"conversations"
+  },()=>{
+   if(pageReady)loadConversations();
+  })
+  .subscribe();
+})();
+</script>
+</body>
+</html>

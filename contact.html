@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0A1931">
+  <meta name="description" content="Contact ECHOX to discuss your startup idea, business website or custom web development project.">
+  <title>Contact Us | ECHOX</title>
+
+  <style>
+    :root {
+      --navy: #0A1931;
+      --blue: #1A3D63;
+      --medium: #4A7FA7;
+      --light: #B3CFE5;
+      --white: #F6FAFD;
+      --muted: #91A8BC;
+      --border: rgba(179,207,229,0.15);
+      --surface: rgba(255,255,255,0.045);
+      --success: #64D6A0;
+      --danger: #FF8585;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 90px;
+    }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--navy);
+      color: var(--white);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+    }
+
+    .navbar {
+      width: 100%;
+      height: 76px;
+      padding: 0 7%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(10,25,49,0.96);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(16px);
+    }
+
+    .logo {
+      font-size: 27px;
+      font-weight: 800;
+      letter-spacing: 4px;
+    }
+
+    .logo span {
+      color: var(--light);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 30px;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      font-size: 14px;
+      transition: color 0.2s ease;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--white);
+    }
+
+    .nav-links .nav-cta {
+      background: var(--light);
+      color: var(--navy);
+      padding: 10px 18px;
+      border-radius: 5px;
+      font-weight: 700;
+    }
+
+    .menu-btn {
+      display: none;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--white);
+      border-radius: 5px;
+      width: 42px;
+      height: 40px;
+      font-size: 23px;
+      cursor: pointer;
+    }
+
+    .container {
+      width: min(1120px, 86%);
+      margin: auto;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      color: var(--light);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+
+    .hero {
+      padding: 85px 0;
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 80% 40%, rgba(74,127,167,0.22), transparent 45%),
+        linear-gradient(135deg, #0A1931 20%, #102B4A 100%);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero h1 {
+      font-size: clamp(42px, 7vw, 68px);
+      line-height: 1.1;
+      letter-spacing: -2px;
+      margin-bottom: 20px;
+      max-width: 750px;
+    }
+
+    .accent {
+      color: var(--light);
+    }
+
+    .hero p {
+      color: var(--muted);
+      max-width: 620px;
+      font-size: 16px;
+      line-height: 1.9;
+    }
+
+    .contact-section {
+      padding: 85px 0 100px;
+    }
+
+    .contact-details {
+      margin-bottom: 45px;
+    }
+
+    .contact-heading {
+      margin-bottom: 25px;
+    }
+
+    .contact-heading h2 {
+      font-size: clamp(27px, 4vw, 38px);
+      margin-bottom: 10px;
+    }
+
+    .contact-heading p {
+      color: var(--muted);
+      font-size: 14px;
+      max-width: 650px;
+      line-height: 1.8;
+    }
+
+    .details-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .detail-card {
+      padding: 25px;
+      background:
+        radial-gradient(circle at 100% 0%, rgba(74,127,167,0.2), transparent 45%),
+        var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      transition: 0.25s ease;
+    }
+
+    .detail-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(179,207,229,0.4);
+    }
+
+    .detail-icon {
+      width: 46px;
+      height: 46px;
+      display: grid;
+      place-items: center;
+      background: rgba(74,127,167,0.2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--light);
+      font-size: 20px;
+      margin-bottom: 17px;
+    }
+
+    .detail-card h3 {
+      font-size: 16px;
+      margin-bottom: 7px;
+    }
+
+    .detail-card p,
+    .detail-card a {
+      color: var(--muted);
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
+
+    .detail-card a:hover {
+      color: var(--light);
+    }
+
+    .detail-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 15px;
+    }
+
+    .detail-link {
+      display: inline-block;
+      padding: 8px 13px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      color: var(--light) !important;
+      font-size: 12px !important;
+      font-weight: 700;
+      transition: 0.2s;
+    }
+
+    .detail-link:hover {
+      background: rgba(179,207,229,0.1);
+    }
+
+    .contact-note {
+      margin-top: 22px;
+      padding: 18px 20px;
+      border-radius: 7px;
+      background: rgba(74,127,167,0.1);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .contact-note a {
+      color: var(--light);
+      font-weight: 700;
+    }
+
+    .form-card {
+      padding: 38px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .form-card h2 {
+      font-size: 26px;
+      margin-bottom: 8px;
+    }
+
+    .form-card .form-description {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 28px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 19px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    .field label {
+      color: #DCE8F2;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .field label span {
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      min-height: 49px;
+      padding: 13px 14px;
+      background: #09172D;
+      color: var(--white);
+      border: 1px solid rgba(179,207,229,0.2);
+      border-radius: 6px;
+      outline: none;
+      font-size: 14px;
+      transition: border-color 0.2s ease;
+    }
+
+    .field textarea {
+      min-height: 135px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    .field input::placeholder,
+    .field textarea::placeholder {
+      color: #657E96;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      border-color: var(--light);
+      box-shadow: 0 0 0 3px rgba(179,207,229,0.08);
+    }
+
+    .field select {
+      cursor: pointer;
+    }
+
+    .field select option {
+      background: var(--navy);
+    }
+
+    .submit-btn {
+      width: 100%;
+      min-height: 51px;
+      margin-top: 24px;
+      border: none;
+      border-radius: 6px;
+      background: var(--light);
+      color: var(--navy);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.25s ease;
+    }
+
+    .submit-btn:hover:not(:disabled) {
+      background: var(--white);
+      transform: translateY(-2px);
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .form-status {
+      display: none;
+      margin-top: 18px;
+      padding: 13px 15px;
+      border-radius: 6px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .form-status.success {
+      display: block;
+      color: var(--success);
+      background: rgba(100,214,160,0.1);
+      border: 1px solid rgba(100,214,160,0.25);
+    }
+
+    .form-status.error {
+      display: block;
+      color: var(--danger);
+      background: rgba(255,133,133,0.1);
+      border: 1px solid rgba(255,133,133,0.25);
+    }
+
+    .privacy-note {
+      color: #718BA3;
+      font-size: 11px;
+      text-align: center;
+      margin-top: 15px;
+    }
+
+    .faq {
+      padding: 85px 0;
+      background: #0D203B;
+      border-top: 1px solid var(--border);
+    }
+
+    .faq-header {
+      margin-bottom: 35px;
+    }
+
+    .faq-header h2 {
+      font-size: clamp(28px, 4vw, 40px);
+    }
+
+    .faq-list {
+      max-width: 850px;
+    }
+
+    .faq-item {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .faq-question {
+      width: 100%;
+      padding: 22px 0;
+      border: none;
+      background: transparent;
+      color: var(--white);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      text-align: left;
+      gap: 15px;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .faq-question span:last-child {
+      color: var(--light);
+      font-size: 21px;
+    }
+
+    .faq-answer {
+      display: none;
+      padding: 0 35px 20px 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.9;
+    }
+
+    .faq-item.open .faq-answer {
+      display: block;
+    }
+
+    footer {
+      padding: 55px 7% 25px;
+      background: #071326;
+      border-top: 1px solid var(--border);
+    }
+
+    .footer-top {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr;
+      gap: 50px;
+      padding-bottom: 40px;
+    }
+
+    .footer-brand .logo {
+      display: inline-block;
+      margin-bottom: 17px;
+    }
+
+    .footer-brand p {
+      max-width: 320px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    .footer-column h4 {
+      font-size: 14px;
+      margin-bottom: 18px;
+    }
+
+    .footer-column a {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      margin: 11px 0;
+    }
+
+    .footer-column a:hover {
+      color: var(--light);
+    }
+
+    .footer-bottom {
+      border-top: 1px solid var(--border);
+      padding-top: 22px;
+      display: flex;
+      justify-content: space-between;
+      gap: 15px;
+      flex-wrap: wrap;
+      color: #718BA3;
+      font-size: 12px;
+    }
+
+    @media (max-width: 900px) {
+      .details-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .navbar {
+        height: 68px;
+        padding: 0 6%;
+      }
+
+      .logo {
+        font-size: 24px;
+      }
+
+      .menu-btn {
+        display: block;
+      }
+
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: 68px;
+        left: 0;
+        width: 100%;
+        padding: 20px 6% 25px;
+        background: #0A1931;
+        border-bottom: 1px solid var(--border);
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+      }
+
+      .nav-links.open {
+        display: flex;
+      }
+
+      .nav-links a {
+        padding: 12px 0;
+      }
+
+      .nav-links .nav-cta {
+        text-align: center;
+        margin-top: 10px;
+      }
+
+      .container {
+        width: 88%;
+      }
+
+      .hero {
+        padding: 70px 0;
+      }
+
+      .hero h1 {
+        letter-spacing: -2px;
+      }
+
+      .hero p {
+        font-size: 14px;
+      }
+
+      .contact-section {
+        padding: 60px 0 75px;
+      }
+
+      .details-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .form-card {
+        padding: 25px 19px;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .field.full {
+        grid-column: auto;
+      }
+
+      .faq {
+        padding: 70px 0;
+      }
+
+      .footer-top {
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+      }
+
+      .footer-brand {
+        grid-column: 1 / -1;
+      }
+
+      .footer-bottom {
+        flex-direction: column;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .footer-top {
+        grid-template-columns: 1fr;
+      }
+
+      .footer-brand {
+        grid-column: auto;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="navbar">
+    <a href="index.html" class="logo">ECHO<span>X</span></a>
+
+    <button class="menu-btn" id="menuBtn"
+      aria-label="Open navigation menu"
+      aria-expanded="false"
+      aria-controls="navLinks">☰</button>
+
+    <nav class="nav-links" id="navLinks">
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="services.html">Services</a>
+      <a href="demos.html">Our Work</a>
+      <a href="contact.html" class="active">Contact</a>
+      <a href="login.html" class="nav-cta">Login / Register</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="container">
+      <span class="eyebrow">GET IN TOUCH</span>
+
+      <h1>
+        Have an idea?<br>
+        <span class="accent">Let's talk.</span>
+      </h1>
+
+      <p>
+        Tell us about your business, startup or website idea.
+        Share your requirements and the ECHOX team can discuss
+        how to move your project forward.
+      </p>
+    </div>
+  </section>
+
+  <section class="contact-section">
+    <div class="container">
+
+      <section class="contact-details">
+        <div class="contact-heading">
+          <span class="eyebrow">CONTACT INFORMATION</span>
+          <h2>Connect with <span class="accent">ECHOX.</span></h2>
+          <p>
+            Have questions about our services or want to discuss a project?
+            Reach out to us directly through phone, WhatsApp or email.
+          </p>
+        </div>
+
+        <div class="details-grid">
+
+          <div class="detail-card">
+            <div class="detail-icon" aria-hidden="true">☎</div>
+            <h3>Call Us</h3>
+            <p>Speak directly with ECHOX.</p>
+            <p style="margin-top:8px;color:var(--white);font-weight:700;">
+              +91 80505 26318
+            </p>
+            <div class="detail-actions">
+              <a class="detail-link" href="tel:+918050526318">Call Now</a>
+            </div>
+          </div>
+
+          <div class="detail-card">
+            <div class="detail-icon" aria-hidden="true">◉</div>
+            <h3>WhatsApp</h3>
+            <p>Message us about your project or enquiry.</p>
+            <div class="detail-actions">
+              <a class="detail-link"
+                href="https://wa.me/918050526318"
+                target="_blank"
+                rel="noopener noreferrer">Chat on WhatsApp</a>
+            </div>
+          </div>
+
+          <div class="detail-card">
+            <div class="detail-icon" aria-hidden="true">✉</div>
+            <h3>Email Us</h3>
+            <a href="mailto:officialechox1@gmail.com">
+              officialechox1@gmail.com
+            </a>
+            <div class="detail-actions">
+              <a class="detail-link"
+                href="mailto:officialechox1@gmail.com">Send Email</a>
+            </div>
+          </div>
+
+          <div class="detail-card">
+            <div class="detail-icon" aria-hidden="true">⌘</div>
+            <h3>Official Website</h3>
+            <a href="https://echox.co.in" target="_blank"
+              rel="noopener noreferrer">www.echox.co.in</a>
+          </div>
+
+          <div class="detail-card">
+            <div class="detail-icon" aria-hidden="true">◷</div>
+            <h3>Project Enquiries</h3>
+            <p>Submit your requirements anytime using the enquiry form below.</p>
+          </div>
+
+          <div class="detail-card">
+            <div class="detail-icon" aria-hidden="true">◎</div>
+            <h3>Existing Customers</h3>
+            <p>Access your account, project updates and private support chat.</p>
+            <div class="detail-actions">
+              <a class="detail-link" href="login.html">Customer Login →</a>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <div class="form-card">
+        <span class="eyebrow">PROJECT ENQUIRY</span>
+
+        <h2>Tell us about your project</h2>
+
+        <p class="form-description">
+          Complete the form below. Fields marked with * are required.
+        </p>
+
+        <form id="contactForm">
+
+          <div class="form-grid">
+
+            <div class="field">
+              <label for="fullName">Full Name *</label>
+              <input type="text" id="fullName" name="full_name"
+                placeholder="Enter your name" maxlength="100"
+                autocomplete="name" required>
+            </div>
+
+            <div class="field">
+              <label for="email">Email Address *</label>
+              <input type="email" id="email" name="email"
+                placeholder="you@example.com" maxlength="254"
+                autocomplete="email" required>
+            </div>
+
+            <div class="field">
+              <label for="phone">Phone Number <span>(Optional)</span></label>
+              <input type="tel" id="phone" name="phone"
+                placeholder="Enter phone number" maxlength="25"
+                autocomplete="tel">
+            </div>
+
+            <div class="field">
+              <label for="business">Business / Brand <span>(Optional)</span></label>
+              <input type="text" id="business" name="business_name"
+                placeholder="Your business name" maxlength="120">
+            </div>
+
+            <div class="field">
+              <label for="service">What do you need? *</label>
+              <select id="service" name="service_type" required>
+                <option value="">Select a service</option>
+                <option value="Business Website">Business Website</option>
+                <option value="E-commerce Website">E-commerce Website</option>
+                <option value="Portfolio Website">Portfolio Website</option>
+                <option value="Landing Page">Landing Page</option>
+                <option value="Custom Web Solution">Custom Web Solution</option>
+                <option value="Website Redesign">Website Redesign</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="budget">Estimated Budget <span>(Optional)</span></label>
+              <select id="budget" name="budget">
+                <option value="">Select a budget</option>
+                <option value="Below ₹5,000">Below ₹5,000</option>
+                <option value="₹5,000 - ₹10,000">₹5,000 - ₹10,000</option>
+                <option value="₹10,000 - ₹25,000">₹10,000 - ₹25,000</option>
+                <option value="₹25,000 - ₹50,000">₹25,000 - ₹50,000</option>
+                <option value="Above ₹50,000">Above ₹50,000</option>
+                <option value="Not decided">Not decided</option>
+              </select>
+            </div>
+
+            <div class="field full">
+              <label for="message">Project Details *</label>
+              <textarea id="message" name="message"
+                placeholder="Tell us about your idea, business, required features and goals..."
+                maxlength="5000" required></textarea>
+            </div>
+
+          </div>
+
+          <button type="submit" class="submit-btn" id="submitBtn">
+            Submit Enquiry →
+          </button>
+
+          <div class="form-status" id="formStatus"
+            role="status" aria-live="polite"></div>
+
+          <p class="privacy-note">
+            By submitting this form, you agree that ECHOX may
+            use these details to respond to your enquiry.
+            See our <a href="privacy.html" style="color:var(--light);">Privacy Policy</a>.
+          </p>
+
+        </form>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="faq">
+    <div class="container">
+
+      <div class="faq-header">
+        <span class="eyebrow">COMMON QUESTIONS</span>
+        <h2>Before you contact us</h2>
+      </div>
+
+      <div class="faq-list">
+
+        <div class="faq-item">
+          <button class="faq-question" type="button" aria-expanded="false">
+            <span>How do I start a website project?</span>
+            <span aria-hidden="true">+</span>
+          </button>
+          <div class="faq-answer">
+            Submit the project enquiry form with your contact details
+            and requirements. ECHOX can then review the information
+            and discuss the next steps.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question" type="button" aria-expanded="false">
+            <span>Can I request a custom website?</span>
+            <span aria-hidden="true">+</span>
+          </button>
+          <div class="faq-answer">
+            Yes. Select Custom Web Solution in the form and explain
+            the features and functionality you need.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question" type="button" aria-expanded="false">
+            <span>How can existing customers contact ECHOX?</span>
+            <span aria-hidden="true">+</span>
+          </button>
+          <div class="faq-answer">
+            Existing customers can log in and use the private support
+            chat to communicate with the ECHOX team.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question" type="button" aria-expanded="false">
+            <span>Do I need a complete plan before contacting you?</span>
+            <span aria-hidden="true">+</span>
+          </button>
+          <div class="faq-answer">
+            No. You can contact us with an early business idea.
+            Share what you have in mind, and the requirements can
+            be discussed together.
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-top">
+
+      <div class="footer-brand">
+        <a href="index.html" class="logo">ECHO<span>X</span></a>
+        <p>
+          Turning business ideas into professional digital
+          experiences. Build your online presence with ECHOX.
+        </p>
+      </div>
+
+      <div class="footer-column">
+        <h4>Explore</h4>
+        <a href="index.html">Home</a>
+        <a href="about.html">About Us</a>
+        <a href="services.html">Services</a>
+        <a href="demos.html">Our Work</a>
+        <a href="upcoming.html">Upcoming</a>
+      </div>
+
+      <div class="footer-column">
+        <h4>Information</h4>
+        <a href="contact.html">Contact Us</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms & Conditions</a>
+        <a href="login.html">Customer Login</a>
+      </div>
+
+    </div>
+
+    <div class="footer-bottom">
+      <p>© <span id="currentYear"></span> ECHOX. All rights reserved.</p>
+      <p>Designed with purpose. Built for ideas.</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script>
+    // SUPABASE CONFIGURATION
+
+    const SUPABASE_URL =
+      "https://qpbwoeomaqhmbuvgfmwu.supabase.co";
+
+    const SUPABASE_ANON_KEY =
+      "sb_publishable_oJSarwuE35OUNOOz71FPPg_uc_GcfRg";
+
+    if (!window.supabase) {
+      console.error("Supabase library failed to load.");
+    }
+
+    const db = window.supabase
+      ? window.supabase.createClient(
+          SUPABASE_URL,
+          SUPABASE_ANON_KEY
+        )
+      : null;
+
+
+    // MOBILE NAVIGATION
+
+    const menuBtn = document.getElementById("menuBtn");
+    const navLinks = document.getElementById("navLinks");
+
+    menuBtn.addEventListener("click", function () {
+      const isOpen = navLinks.classList.toggle("open");
+
+      menuBtn.setAttribute("aria-expanded", String(isOpen));
+
+      menuBtn.setAttribute(
+        "aria-label",
+        isOpen ? "Close navigation menu" : "Open navigation menu"
+      );
+
+      menuBtn.textContent = isOpen ? "×" : "☰";
+    });
+
+    navLinks.querySelectorAll("a").forEach(function (link) {
+      link.addEventListener("click", function () {
+        navLinks.classList.remove("open");
+        menuBtn.setAttribute("aria-expanded", "false");
+        menuBtn.setAttribute("aria-label", "Open navigation menu");
+        menuBtn.textContent = "☰";
+      });
+    });
+
+
+    // FAQ ACCORDION
+
+    document.querySelectorAll(".faq-question").forEach(function (button) {
+      button.addEventListener("click", function () {
+        const item = button.closest(".faq-item");
+        const isOpen = item.classList.toggle("open");
+
+        button.setAttribute("aria-expanded", String(isOpen));
+
+        button.querySelector("span:last-child").textContent =
+          isOpen ? "−" : "+";
+      });
+    });
+
+
+    // FORM ELEMENTS
+
+    const contactForm = document.getElementById("contactForm");
+    const submitBtn = document.getElementById("submitBtn");
+    const formStatus = document.getElementById("formStatus");
+
+    function showStatus(message, type) {
+      formStatus.textContent = message;
+      formStatus.className = "form-status " + type;
+    }
+
+
+    // SUPABASE ENQUIRY SUBMISSION
+
+    contactForm.addEventListener("submit", async function (event) {
+      event.preventDefault();
+
+      if (!contactForm.reportValidity()) {
+        return;
+      }
+
+      if (!db) {
+        showStatus(
+          "The enquiry service is currently unavailable. Please email officialechox1@gmail.com.",
+          "error"
+        );
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Submitting...";
+
+      formStatus.className = "form-status";
+      formStatus.textContent = "";
+
+      // Match the actual Supabase enquiries table columns.
+      const name = document.getElementById("fullName").value.trim();
+      const email = document.getElementById("email").value.trim().toLowerCase();
+      const phone = document.getElementById("phone").value.trim();
+      const business = document.getElementById("business").value.trim();
+      const service = document.getElementById("service").value;
+      const budget = document.getElementById("budget").value;
+      const message = document.getElementById("message").value.trim();
+
+      // Store business, service and budget information in subject.
+      const subjectParts = [
+        "Service: " + service
+      ];
+
+      if (business) {
+        subjectParts.push("Business: " + business);
+      }
+
+      if (budget) {
+        subjectParts.push("Budget: " + budget);
+      }
+
+      const enquiry = {
+        name: name,
+        email: email,
+        phone: phone || null,
+        subject: subjectParts.join(" | "),
+        message: message
+      };
+
+      try {
+        const { data, error } = await db
+          .from("enquiries")
+          .insert([enquiry])
+          .select("id")
+          .single();
+
+        if (error) {
+          console.error("Supabase enquiry error:", error);
+          throw error;
+        }
+
+        if (!data || !data.id) {
+          throw new Error("Enquiry confirmation was not returned.");
+        }
+
+        showStatus(
+          "Your enquiry has been submitted successfully. Thank you for contacting ECHOX!",
+          "success"
+        );
+
+        contactForm.reset();
+
+      } catch (error) {
+        console.error("Enquiry submission failed:", error);
+
+        let errorMessage =
+          "We couldn't submit your enquiry. ";
+
+        if (error.code === "42501") {
+          errorMessage +=
+            "Database permission denied. Please contact ECHOX.";
+        } else if (error.code === "23502") {
+          errorMessage +=
+            "A required database field is missing.";
+        } else if (error.code === "23505") {
+          errorMessage +=
+            "A duplicate enquiry was detected.";
+        } else if (
+          error.code === "42703" ||
+          error.code === "PGRST204"
+        ) {
+          errorMessage +=
+            "There is a database column configuration issue.";
+        } else if (
+          error.message &&
+          error.message.toLowerCase().includes("fetch")
+        ) {
+          errorMessage +=
+            "Please check your internet connection and try again.";
+        } else {
+          errorMessage +=
+            "Please try again later or email officialechox1@gmail.com.";
+        }
+
+        showStatus(errorMessage, "error");
+
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Submit Enquiry →";
+      }
+    });
+
+
+    // FOOTER YEAR
+
+    document.getElementById("currentYear").textContent =
+      new Date().getFullYear();
+
+  </script>
+
+</body>
+</html>

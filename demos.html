@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0A1931">
+
+<title>Our Website Demos | ECHOX</title>
+<meta name="description" content="Explore creative website designs and live website demos developed by ECHOX.">
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+    --navy:#0A1931;
+    --blue:#1A3D63;
+    --medium:#4A7FA7;
+    --light:#B3CFE5;
+    --white:#F6FAFD;
+    --muted:#91A8BC;
+    --border:rgba(179,207,229,.15);
+    --glass:rgba(255,255,255,.055);
+}
+
+* {
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+html {
+    scroll-behavior:smooth;
+}
+
+body {
+    min-height:100vh;
+    background:
+        radial-gradient(circle at 50% 40%,rgba(74,127,167,.16),transparent 38%),
+        linear-gradient(145deg,#071326,var(--navy),#102947);
+    color:var(--white);
+    font-family:Arial,Helvetica,sans-serif;
+
+    /* Prevent displaying content before authentication */
+    visibility:hidden;
+}
+
+body.auth-ready {
+    visibility:visible;
+}
+
+a {
+    text-decoration:none;
+    color:inherit;
+}
+
+button,input,select {
+    font:inherit;
+}
+
+/* NAVIGATION */
+
+.navbar {
+    width:100%;
+    min-height:75px;
+    padding:15px 7%;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:20px;
+    background:rgba(5,16,33,.72);
+    border-bottom:1px solid var(--border);
+    backdrop-filter:blur(16px);
+    position:sticky;
+    top:0;
+    z-index:100;
+}
+
+.logo {
+    font-size:25px;
+    font-weight:900;
+    letter-spacing:3px;
+}
+
+.logo span {
+    color:var(--medium);
+}
+
+.nav-links {
+    display:flex;
+    align-items:center;
+    gap:25px;
+}
+
+.nav-links a {
+    color:var(--muted);
+    font-size:13px;
+    transition:.25s;
+}
+
+.nav-links a:hover,
+.nav-links a.active {
+    color:var(--light);
+}
+
+.nav-button {
+    padding:10px 19px;
+    background:var(--medium);
+    border-radius:7px;
+    color:white!important;
+    font-weight:bold;
+}
+
+.menu-btn {
+    display:none;
+    background:none;
+    border:0;
+    color:white;
+    font-size:25px;
+    cursor:pointer;
+}
+
+/* HERO */
+
+.hero {
+    max-width:950px;
+    margin:auto;
+    padding:85px 22px 55px;
+    text-align:center;
+}
+
+.eyebrow {
+    display:inline-block;
+    color:var(--light);
+    border:1px solid rgba(179,207,229,.2);
+    background:rgba(74,127,167,.12);
+    padding:9px 17px;
+    border-radius:30px;
+    font-size:11px;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    margin-bottom:24px;
+}
+
+.hero h1 {
+    font-size:clamp(37px,7vw,65px);
+    line-height:1.12;
+    letter-spacing:-2px;
+    margin-bottom:20px;
+}
+
+.hero h1 span {
+    color:var(--light);
+}
+
+.hero p {
+    max-width:650px;
+    margin:auto;
+    color:var(--muted);
+    font-size:15px;
+    line-height:1.8;
+}
+
+/* CONTENT */
+
+.container {
+    max-width:1150px;
+    width:90%;
+    margin:auto;
+    padding-bottom:85px;
+}
+
+.section-heading {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+    margin-bottom:23px;
+}
+
+.section-heading h2 {
+    font-size:23px;
+}
+
+.result-count {
+    color:var(--muted);
+    font-size:12px;
+}
+
+/* FILTERS */
+
+.toolbar {
+    display:flex;
+    flex-wrap:wrap;
+    gap:12px;
+    margin-bottom:28px;
+}
+
+.search-box {
+    flex:1;
+    min-width:210px;
+}
+
+.search-box input,
+.filter-select {
+    width:100%;
+    padding:14px 16px;
+    border:1px solid var(--border);
+    border-radius:9px;
+    outline:none;
+    background:rgba(255,255,255,.045);
+    color:var(--white);
+}
+
+.search-box input:focus,
+.filter-select:focus {
+    border-color:var(--medium);
+}
+
+.search-box input::placeholder {
+    color:var(--muted);
+}
+
+.filter-select {
+    width:auto;
+    min-width:175px;
+    background:#102947;
+}
+
+.filter-select option {
+    background:#102947;
+    color:var(--white);
+}
+
+/* DEMO GRID */
+
+.demo-grid {
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:22px;
+}
+
+.demo-card {
+    min-width:0;
+    overflow:hidden;
+    border-radius:15px;
+    border:1px solid var(--border);
+    background:linear-gradient(
+        145deg,
+        rgba(255,255,255,.075),
+        rgba(255,255,255,.025)
+    );
+    backdrop-filter:blur(12px);
+    transition:transform .25s,border-color .25s;
+}
+
+.demo-card:hover {
+    transform:translateY(-5px);
+    border-color:rgba(179,207,229,.4);
+}
+
+.demo-image {
+    height:190px;
+    width:100%;
+    background:linear-gradient(135deg,#102947,#1A3D63);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+    position:relative;
+}
+
+.demo-image img {
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+
+.image-placeholder {
+    color:var(--light);
+    font-size:40px;
+    font-weight:900;
+    letter-spacing:3px;
+}
+
+.demo-content {
+    padding:22px;
+}
+
+.demo-category {
+    display:inline-block;
+    font-size:10px;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    color:var(--light);
+    background:rgba(74,127,167,.16);
+    padding:7px 10px;
+    border-radius:20px;
+    margin-bottom:14px;
+}
+
+.demo-content h3 {
+    font-size:19px;
+    margin-bottom:11px;
+    overflow-wrap:anywhere;
+}
+
+.demo-description {
+    color:var(--muted);
+    font-size:13px;
+    line-height:1.8;
+    min-height:65px;
+    overflow-wrap:anywhere;
+}
+
+.demo-footer {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    margin-top:20px;
+    padding-top:16px;
+    border-top:1px solid var(--border);
+}
+
+.demo-type {
+    color:var(--muted);
+    font-size:11px;
+}
+
+.view-btn {
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    padding:10px 15px;
+    border-radius:7px;
+    background:var(--medium);
+    color:white;
+    font-size:12px;
+    font-weight:bold;
+    transition:.25s;
+}
+
+.view-btn:hover {
+    background:#5b91bc;
+    transform:translateY(-1px);
+}
+
+/* STATES */
+
+.state-box {
+    grid-column:1/-1;
+    padding:55px 20px;
+    text-align:center;
+    background:var(--glass);
+    border:1px solid var(--border);
+    border-radius:14px;
+}
+
+.state-icon {
+    font-size:35px;
+    margin-bottom:15px;
+}
+
+.state-box h3 {
+    margin-bottom:10px;
+}
+
+.state-box p {
+    color:var(--muted);
+    font-size:13px;
+    line-height:1.7;
+}
+
+.loader {
+    width:34px;
+    height:34px;
+    border:3px solid rgba(179,207,229,.15);
+    border-top-color:var(--light);
+    border-radius:50%;
+    animation:spin .8s linear infinite;
+    margin:0 auto 18px;
+}
+
+@keyframes spin {
+    to { transform:rotate(360deg); }
+}
+
+/* CTA */
+
+.cta {
+    margin-top:65px;
+    padding:38px 22px;
+    text-align:center;
+    border-radius:15px;
+    background:rgba(74,127,167,.09);
+    border:1px solid var(--border);
+}
+
+.cta h2 {
+    font-size:23px;
+    margin-bottom:12px;
+}
+
+.cta p {
+    color:var(--muted);
+    font-size:13px;
+    line-height:1.8;
+    margin-bottom:22px;
+}
+
+.cta-btn {
+    display:inline-block;
+    padding:12px 21px;
+    border-radius:7px;
+    background:var(--medium);
+    font-size:13px;
+    font-weight:bold;
+}
+
+/* FOOTER */
+
+footer {
+    padding:28px 7%;
+    text-align:center;
+    border-top:1px solid var(--border);
+    color:var(--muted);
+    font-size:12px;
+}
+
+footer a {
+    color:var(--light);
+}
+
+/* RESPONSIVE */
+
+@media(max-width:900px) {
+    .demo-grid {
+        grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+}
+
+@media(max-width:600px) {
+    .navbar {
+        padding:14px 5%;
+    }
+
+    .menu-btn {
+        display:block;
+    }
+
+    .nav-links {
+        display:none;
+        position:absolute;
+        top:70px;
+        left:0;
+        width:100%;
+        padding:20px;
+        background:#0A1931;
+        border-bottom:1px solid var(--border);
+        flex-direction:column;
+        align-items:stretch;
+        gap:20px;
+    }
+
+    .nav-links.show {
+        display:flex;
+    }
+
+    .hero {
+        padding:65px 20px 42px;
+    }
+
+    .hero h1 {
+        letter-spacing:-1px;
+    }
+
+    .container {
+        width:92%;
+    }
+
+    .demo-grid {
+        grid-template-columns:1fr;
+    }
+
+    .demo-image {
+        height:200px;
+    }
+
+    .filter-select {
+        flex:1;
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior:auto!important;
+        animation-duration:.01ms!important;
+        transition-duration:.01ms!important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header class="navbar">
+
+    <a href="index.html" class="logo">ECHO<span>X</span></a>
+
+    <button class="menu-btn" id="menuBtn"
+            aria-label="Toggle navigation"
+            aria-expanded="false"
+            aria-controls="navLinks">☰</button>
+
+    <nav class="nav-links" id="navLinks">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="services.html">Services</a>
+        <a href="demos.html" class="active">Demos</a>
+        <a href="upcoming.html">Upcoming</a>
+        <a href="contact.html">Contact</a>
+        <a href="login.html" class="nav-button">My Account</a>
+    </nav>
+
+</header>
+
+<section class="hero">
+
+    <div class="eyebrow">OUR CREATIVE WORK</div>
+
+    <h1>
+        Explore Our <span>Website Demos</span>
+    </h1>
+
+    <p>
+        Discover a collection of website concepts and digital
+        experiences developed by ECHOX. Explore our designs and
+        see what we can create for your business.
+    </p>
+
+</section>
+
+<main class="container">
+
+    <div class="section-heading">
+        <h2>Our Projects</h2>
+        <span class="result-count" id="resultCount"
+              aria-live="polite">
+            Loading websites...
+        </span>
+    </div>
+
+    <div class="toolbar">
+
+        <div class="search-box">
+            <input
+                type="search"
+                id="searchInput"
+                placeholder="Search websites..."
+                aria-label="Search websites"
+            >
+        </div>
+
+        <select id="categoryFilter" class="filter-select"
+                aria-label="Filter by category">
+            <option value="all">All Categories</option>
+        </select>
+
+    </div>
+
+    <div class="demo-grid" id="demoGrid" aria-live="polite">
+
+        <div class="state-box">
+            <div class="loader"></div>
+            <h3>Loading website demos</h3>
+            <p>Please wait while we retrieve our projects.</p>
+        </div>
+
+    </div>
+
+    <section class="cta">
+
+        <h2>Have a Project in Mind?</h2>
+
+        <p>
+            Let ECHOX help you build a professional online presence
+            with a website designed around your business.
+        </p>
+
+        <a href="contact.html" class="cta-btn">
+            Start Your Project →
+        </a>
+
+    </section>
+
+</main>
+
+<footer>
+
+    <p>
+        © <span id="year"></span> ECHOX. All Rights Reserved.
+    </p>
+
+    <p style="margin-top:9px;">
+        <a href="privacy.html">Privacy Policy</a>
+        &nbsp; · &nbsp;
+        <a href="terms.html">Terms & Conditions</a>
+    </p>
+
+</footer>
+
+<script>
+"use strict";
+
+/* ======================================
+   SUPABASE CONFIGURATION
+====================================== */
+
+const SUPABASE_URL =
+    "https://qpbwoeomaqhmbuvgfmwu.supabase.co";
+
+const SUPABASE_KEY =
+    "sb_publishable_oJSarwuE35OUNOOz71FPPg_uc_GcfRg";
+
+const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+/* ======================================
+   AUTHENTICATION PROTECTION
+====================================== */
+
+let currentUser = null;
+let authReady = false;
+let redirecting = false;
+
+function redirectToLogin() {
+
+    if (redirecting) return;
+
+    redirecting = true;
+
+    document.body.classList.remove("auth-ready");
+
+    window.location.replace("login.html");
+}
+
+async function verifyAuthentication() {
+
+    try {
+
+        const {
+            data: { session },
+            error
+        } = await db.auth.getSession();
+
+        if (error) {
+            throw error;
+        }
+
+        if (!session || !session.user) {
+            redirectToLogin();
+            return false;
+        }
+
+        currentUser = session.user;
+        authReady = true;
+
+        document.body.classList.add("auth-ready");
+
+        return true;
+
+    } catch (error) {
+
+        console.error("Authentication verification failed:", error);
+
+        redirectToLogin();
+
+        return false;
+    }
+}
+
+/*
+  Detect logout and authentication changes.
+  Keep the page hidden if the user signs out.
+*/
+
+db.auth.onAuthStateChange((event, session) => {
+
+    if (event === "SIGNED_OUT" || !session) {
+
+        redirectToLogin();
+        return;
+
+    }
+
+    if (event === "USER_UPDATED" && session.user) {
+        currentUser = session.user;
+    }
+
+});
+
+/* ======================================
+   ELEMENTS AND STATE
+====================================== */
+
+const demoGrid = document.getElementById("demoGrid");
+const resultCount = document.getElementById("resultCount");
+const searchInput = document.getElementById("searchInput");
+const categoryFilter = document.getElementById("categoryFilter");
+const menuBtn = document.getElementById("menuBtn");
+const navLinks = document.getElementById("navLinks");
+
+let allWebsites = [];
+let loadingRequest = false;
+let reloadRequested = false;
+let websiteSubscription = null;
+
+/* ======================================
+   NAVIGATION
+====================================== */
+
+menuBtn.addEventListener("click", () => {
+
+    const isOpen = navLinks.classList.toggle("show");
+
+    menuBtn.setAttribute("aria-expanded", String(isOpen));
+
+});
+
+document.querySelectorAll(".nav-links a").forEach(link => {
+
+    link.addEventListener("click", () => {
+
+        navLinks.classList.remove("show");
+        menuBtn.setAttribute("aria-expanded", "false");
+
+    });
+
+});
+
+document.getElementById("year").textContent =
+    new Date().getFullYear();
+
+/* ======================================
+   LOADING AND ERROR STATES
+====================================== */
+
+function showLoading(message = "Fetching published ECHOX projects...") {
+
+    demoGrid.innerHTML = `
+        <div class="state-box">
+            <div class="loader"></div>
+            <h3>Loading website demos</h3>
+            <p>${message}</p>
+        </div>
+    `;
+}
+
+function showError() {
+
+    resultCount.textContent = "Unable to load projects";
+
+    demoGrid.innerHTML = `
+        <div class="state-box">
+            <div class="state-icon">⚠️</div>
+            <h3>Unable to load website demos</h3>
+            <p>
+                We couldn't retrieve our published projects.
+                Please refresh the page and try again.
+            </p>
+        </div>
+    `;
+}
+
+/* ======================================
+   LOAD WEBSITES
+====================================== */
+
+async function loadWebsites() {
+
+    if (!authReady || redirecting) return;
+
+    if (loadingRequest) {
+        reloadRequested = true;
+        return;
+    }
+
+    loadingRequest = true;
+    showLoading();
+
+    try {
+
+        const { data, error } = await db
+            .from("websites")
+            .select(`
+                id,
+                name,
+                website_url,
+                website_type,
+                description,
+                logo_url,
+                category,
+                is_published,
+                display_order,
+                created_at,
+                updated_at
+            `)
+            .eq("is_published", true)
+            .order("display_order", { ascending:true })
+            .order("created_at", { ascending:false });
+
+        if (error) {
+            throw error;
+        }
+
+        allWebsites = Array.isArray(data) ? data : [];
+
+        updateCategoryOptions();
+        renderWebsites();
+
+    } catch (error) {
+
+        console.error("Website loading error:", error);
+        showError();
+
+    } finally {
+
+        loadingRequest = false;
+
+        if (reloadRequested && authReady) {
+            reloadRequested = false;
+            loadWebsites();
+        }
+
+    }
+}
+
+/* ======================================
+   CATEGORY FILTER
+====================================== */
+
+function updateCategoryOptions() {
+
+    const previousValue = categoryFilter.value;
+
+    const categories = [
+        ...new Set(
+            allWebsites
+                .map(item => {
+                    return typeof item.category === "string"
+                        ? item.category.trim()
+                        : "";
+                })
+                .filter(Boolean)
+        )
+    ].sort((a,b) => a.localeCompare(b));
+
+    categoryFilter.innerHTML =
+        '<option value="all">All Categories</option>';
+
+    categories.forEach(category => {
+
+        const option = document.createElement("option");
+
+        option.value = category;
+        option.textContent = category;
+
+        categoryFilter.appendChild(option);
+
+    });
+
+    if (categories.includes(previousValue)) {
+        categoryFilter.value = previousValue;
+    }
+}
+
+/* ======================================
+   URL VALIDATION
+====================================== */
+
+function getSafeWebsiteUrl(value) {
+
+    if (!value || typeof value !== "string") {
+        return null;
+    }
+
+    try {
+
+        const url = new URL(value.trim());
+
+        if (
+            url.protocol !== "https:" &&
+            url.protocol !== "http:"
+        ) {
+            return null;
+        }
+
+        return url.href;
+
+    } catch {
+        return null;
+    }
+}
+
+/* ======================================
+   CREATE WEBSITE CARD
+====================================== */
+
+function createWebsiteCard(item) {
+
+    const card = document.createElement("article");
+    card.className = "demo-card";
+
+    /* IMAGE */
+
+    const imageArea = document.createElement("div");
+    imageArea.className = "demo-image";
+
+    const logoUrl = getSafeWebsiteUrl(item.logo_url);
+
+    function showPlaceholder() {
+
+        if (imageArea.querySelector(".image-placeholder")) {
+            return;
+        }
+
+        imageArea.innerHTML = "";
+
+        const placeholder = document.createElement("div");
+        placeholder.className = "image-placeholder";
+        placeholder.textContent = "EX";
+
+        imageArea.appendChild(placeholder);
+    }
+
+    if (logoUrl) {
+
+        const img = document.createElement("img");
+
+        img.src = logoUrl;
+        img.alt = (item.name || "ECHOX website") + " logo";
+        img.loading = "lazy";
+        img.decoding = "async";
+
+        img.addEventListener("error", showPlaceholder, {
+            once:true
+        });
+
+        imageArea.appendChild(img);
+
+    } else {
+
+        showPlaceholder();
+
+    }
+
+    /* CONTENT */
+
+    const content = document.createElement("div");
+    content.className = "demo-content";
+
+    const category = document.createElement("span");
+    category.className = "demo-category";
+    category.textContent = item.category || "Website";
+
+    const title = document.createElement("h3");
+    title.textContent = item.name || "Untitled Website";
+
+    const description = document.createElement("p");
+    description.className = "demo-description";
+    description.textContent =
+        item.description ||
+        "Explore this website concept developed by ECHOX.";
+
+    /* FOOTER */
+
+    const footer = document.createElement("div");
+    footer.className = "demo-footer";
+
+    const type = document.createElement("span");
+    type.className = "demo-type";
+    type.textContent = item.website_type || "Website";
+
+    const safeUrl = getSafeWebsiteUrl(item.website_url);
+
+    if (safeUrl) {
+
+        const button = document.createElement("a");
+
+        button.className = "view-btn";
+        button.href = safeUrl;
+        button.target = "_blank";
+        button.rel = "noopener noreferrer";
+        button.textContent = "View Website ↗";
+        button.setAttribute(
+            "aria-label",
+            "View " + (item.name || "website")
+        );
+
+        footer.append(type, button);
+
+    } else {
+
+        const unavailable = document.createElement("span");
+
+        unavailable.className = "demo-type";
+        unavailable.textContent = "Link unavailable";
+
+        footer.append(type, unavailable);
+
+    }
+
+    content.append(category, title, description, footer);
+
+    card.append(imageArea, content);
+
+    return card;
+}
+
+/* ======================================
+   RENDER WEBSITES
+====================================== */
+
+function renderWebsites() {
+
+    const search = searchInput.value.trim().toLowerCase();
+    const category = categoryFilter.value;
+
+    const filtered = allWebsites.filter(item => {
+
+        const searchableText = [
+            item.name,
+            item.description,
+            item.category,
+            item.website_type
+        ]
+        .filter(value => typeof value === "string")
+        .join(" ")
+        .toLowerCase();
+
+        const matchesSearch = searchableText.includes(search);
+
+        const matchesCategory =
+            category === "all" || item.category === category;
+
+        return matchesSearch && matchesCategory;
+
+    });
+
+    resultCount.textContent =
+        `${filtered.length} website${filtered.length !== 1 ? "s" : ""}`;
+
+    demoGrid.innerHTML = "";
+
+    if (filtered.length === 0) {
+
+        demoGrid.innerHTML = `
+            <div class="state-box">
+                <div class="state-icon">🔍</div>
+                <h3>No websites found</h3>
+                <p>
+                    No matching published websites are available.
+                    Try another search or category.
+                </p>
+            </div>
+        `;
+
+        return;
+    }
+
+    const fragment = document.createDocumentFragment();
+
+    filtered.forEach(item => {
+        fragment.appendChild(createWebsiteCard(item));
+    });
+
+    demoGrid.appendChild(fragment);
+}
+
+/* ======================================
+   SEARCH EVENTS
+====================================== */
+
+searchInput.addEventListener("input", renderWebsites);
+
+categoryFilter.addEventListener("change", renderWebsites);
+
+/* ======================================
+   REALTIME DATABASE UPDATES
+====================================== */
+
+function startWebsiteRealtime() {
+
+    if (websiteSubscription) return;
+
+    websiteSubscription = db
+        .channel("echox-public-websites")
+        .on(
+            "postgres_changes",
+            {
+                event:"*",
+                schema:"public",
+                table:"websites"
+            },
+            () => {
+
+                if (authReady && !redirecting) {
+                    loadWebsites();
+                }
+
+            }
+        )
+        .subscribe(status => {
+
+            console.log("Website realtime status:", status);
+
+        });
+
+}
+
+/* ======================================
+   INITIALIZATION
+====================================== */
+
+async function initializePage() {
+
+    const authenticated = await verifyAuthentication();
+
+    if (!authenticated) return;
+
+    await loadWebsites();
+
+    if (authReady && !redirecting) {
+        startWebsiteRealtime();
+    }
+
+}
+
+/* ======================================
+   CLEANUP
+====================================== */
+
+window.addEventListener("beforeunload", () => {
+
+    if (websiteSubscription) {
+        db.removeChannel(websiteSubscription);
+    }
+
+});
+
+/* START */
+
+initializePage();
+
+</script>
+
+</body>
+</html>

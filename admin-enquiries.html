@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Enquiries | ECHOX</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{
+ --navy:#0A1931;--blue:#1A3D63;--medium:#4A7FA7;
+ --light:#B3CFE5;--white:#F6FAFD;--muted:#91A8BC;
+ --border:rgba(179,207,229,.14);--panel:rgba(246,250,253,.055);
+ --green:#51d6a0;--red:#ff8888;--orange:#ffca75;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+ min-height:100vh;font-family:Arial,sans-serif;color:var(--white);
+ background:radial-gradient(circle at 50% 40%,rgba(74,127,167,.16),transparent 38%),linear-gradient(145deg,#071326,var(--navy),#102947);
+ visibility:hidden;
+}
+body.auth-ready{visibility:visible}
+button,input,select,textarea{font:inherit}
+.header{min-height:70px;padding:14px 5%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);background:rgba(7,19,38,.7)}
+.logo{font-size:23px;font-weight:900;letter-spacing:3px;text-decoration:none;color:white}
+.logo span{color:var(--light)}
+.back{font-size:13px;color:var(--light);text-decoration:none}
+.container{width:min(1200px,94%);margin:32px auto 60px}
+.heading{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:25px}
+.heading h1{font-size:29px;margin-bottom:8px}
+.heading p{font-size:13px;color:var(--muted);line-height:1.6}
+.btn{padding:11px 15px;border:0;border-radius:8px;background:var(--medium);color:white;cursor:pointer;font-size:12px;font-weight:bold}
+.btn:hover{filter:brightness(1.15)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-outline{background:rgba(179,207,229,.08);border:1px solid var(--border);color:var(--light)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:22px}
+.stat{padding:19px;border:1px solid var(--border);border-radius:13px;background:var(--panel)}
+.stat-label{font-size:12px;color:var(--muted);margin-bottom:12px}
+.stat-value{font-size:27px;font-weight:800}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.search,.select{padding:12px 14px;border:1px solid var(--border);border-radius:9px;outline:none;color:var(--white);background:rgba(5,15,30,.55);font-size:13px}
+.search{flex:1;min-width:200px}
+.select{min-width:150px;background:#102947}
+.select option{background:#102947}
+.panel{border:1px solid var(--border);border-radius:14px;background:var(--panel);overflow:hidden}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:19px 20px;border-bottom:1px solid var(--border)}
+.panel-head h2{font-size:17px}
+.panel-head span{font-size:12px;color:var(--muted)}
+.enquiry-list{display:flex;flex-direction:column}
+.enquiry{padding:19px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:flex-start;gap:18px}
+.enquiry:last-child{border-bottom:0}
+.enquiry-info{flex:1;min-width:0}
+.enquiry-title{font-size:15px;font-weight:bold;margin-bottom:7px;overflow-wrap:anywhere}
+.enquiry-subject{font-size:13px;color:var(--light);margin-bottom:8px}
+.enquiry-preview{font-size:12px;color:var(--muted);line-height:1.6;overflow-wrap:anywhere}
+.enquiry-meta{display:flex;flex-wrap:wrap;gap:13px;margin-top:12px;font-size:11px;color:var(--muted)}
+.enquiry-side{display:flex;flex-direction:column;align-items:flex-end;gap:12px;min-width:140px}
+.status{padding:6px 10px;border-radius:20px;font-size:10px;font-weight:bold;background:rgba(179,207,229,.1);color:var(--light)}
+.status.pending{color:var(--orange);background:rgba(255,202,117,.1)}
+.status.in-progress{color:#8ecaff;background:rgba(74,127,167,.18)}
+.status.responded{color:var(--green);background:rgba(81,214,160,.1)}
+.status.closed{color:var(--muted);background:rgba(179,207,229,.1)}
+.enquiry-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.small-btn{padding:8px 10px;border-radius:7px;border:1px solid var(--border);color:var(--light);background:rgba(179,207,229,.06);cursor:pointer;font-size:11px}
+.small-btn:hover{background:rgba(179,207,229,.15)}
+.empty{padding:55px 15px;text-align:center;color:var(--muted);font-size:13px}
+.message{display:none;padding:13px 15px;border-radius:9px;margin-bottom:17px;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.message.error{display:block;color:var(--red);background:rgba(255,100,100,.1);border:1px solid rgba(255,100,100,.2)}
+.message.success{display:block;color:var(--green);background:rgba(81,214,160,.1);border:1px solid rgba(81,214,160,.2)}
+.modal-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:20;padding:20px;overflow:auto;align-items:center;justify-content:center}
+.modal{width:min(650px,100%);background:#10233e;border:1px solid var(--border);border-radius:15px;padding:23px;max-height:90vh;overflow:auto}
+.modal h2{font-size:20px;margin-bottom:20px}
+.field{margin-bottom:15px}
+.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:7px}
+.field input,.field select,.field textarea{width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;background:#091a30;color:var(--white);outline:none;font-size:13px}
+.field textarea{min-height:100px;resize:vertical;line-height:1.5}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--medium)}
+.contact-links{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:17px}
+.contact-links a{font-size:12px;color:var(--light);text-decoration:none;border:1px solid var(--border);padding:9px 12px;border-radius:7px}
+.modal-actions{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap;margin-top:20px}
+.footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
+.loading{text-align:center;padding:65px 15px;color:var(--light)}
+@media(max-width:750px){
+ .stats{grid-template-columns:repeat(2,1fr);gap:9px}
+ .stat{padding:14px}.stat-value{font-size:23px}
+ .enquiry{flex-direction:column}
+ .enquiry-side{width:100%;align-items:flex-start}
+ .enquiry-actions{justify-content:flex-start}
+ .heading h1{font-size:25px}
+ .toolbar{flex-direction:column}
+ .search,.select{width:100%}
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+ <a href="admin-dashboard.html" class="logo">ECHO<span>X</span></a>
+ <a href="admin-dashboard.html" class="back">← Dashboard</a>
+</header>
+
+<main class="container">
+ <div id="loading" class="loading">Verifying administrator access...</div>
+
+ <div id="content" style="display:none">
+  <div class="heading">
+   <div>
+    <h1>Customer Enquiries</h1>
+    <p>Review and manage messages submitted through ECHOX.</p>
+   </div>
+   <button class="btn btn-outline" id="refreshBtn">↻ Refresh</button>
+  </div>
+
+  <div id="message" class="message"></div>
+
+  <div class="stats">
+   <div class="stat"><div class="stat-label">Total Enquiries</div><div class="stat-value" id="total">0</div></div>
+   <div class="stat"><div class="stat-label">Pending</div><div class="stat-value" id="pending">0</div></div>
+   <div class="stat"><div class="stat-label">In Progress</div><div class="stat-value" id="progress">0</div></div>
+   <div class="stat"><div class="stat-label">Responded / Closed</div><div class="stat-value" id="resolved">0</div></div>
+  </div>
+
+  <div class="toolbar">
+   <input class="search" id="search" placeholder="Search name, email, phone, subject or message...">
+   <select class="select" id="filter">
+    <option value="all">All statuses</option>
+    <option value="Pending">Pending</option>
+    <option value="In Progress">In Progress</option>
+    <option value="Responded">Responded</option>
+    <option value="Closed">Closed</option>
+   </select>
+  </div>
+
+  <section class="panel">
+   <div class="panel-head">
+    <h2>Enquiry Inbox</h2>
+    <span id="resultCount">0 enquiries</span>
+   </div>
+   <div class="enquiry-list" id="enquiryList">
+    <div class="empty">Loading enquiries...</div>
+   </div>
+  </section>
+ </div>
+</main>
+
+<div class="modal-backdrop" id="modalBackdrop">
+ <div class="modal">
+  <h2>Enquiry Details</h2>
+  <form id="editForm">
+   <input type="hidden" id="enquiryId">
+
+   <div class="field">
+    <label>Customer Name</label>
+    <input id="customerName" readonly>
+   </div>
+
+   <div class="field">
+    <label>Email</label>
+    <input id="customerEmail" readonly>
+   </div>
+
+   <div class="field">
+    <label>Phone</label>
+    <input id="customerPhone" readonly>
+   </div>
+
+   <div class="field">
+    <label>Customer Account UUID</label>
+    <input id="customerId" readonly>
+   </div>
+
+   <div class="field">
+    <label>Subject</label>
+    <input id="subject" readonly>
+   </div>
+
+   <div class="field">
+    <label>Message</label>
+    <textarea id="customerMessage" readonly></textarea>
+   </div>
+
+   <div class="contact-links" id="contactLinks"></div>
+
+   <div class="field">
+    <label>Enquiry Status</label>
+    <select id="enquiryStatus" required>
+     <option value="Pending">Pending</option>
+     <option value="In Progress">In Progress</option>
+     <option value="Responded">Responded</option>
+     <option value="Closed">Closed</option>
+    </select>
+   </div>
+
+   <div class="field">
+    <label>Admin Notes (Internal)</label>
+    <textarea id="adminNotes" placeholder="Add internal notes about this enquiry..."></textarea>
+   </div>
+
+   <div class="modal-actions">
+    <button type="button" class="btn btn-outline" id="closeModal">Close</button>
+    <button type="submit" class="btn" id="saveBtn">Save Changes</button>
+   </div>
+  </form>
+ </div>
+</div>
+
+<footer class="footer">© <span id="year"></span> ECHOX. All rights reserved.</footer>
+
+<script>
+"use strict";
+
+const SUPABASE_URL="https://qpbwoeomaqhmbuvgfmwu.supabase.co";
+const SUPABASE_KEY="sb_publishable_oJSarwuE35OUNOOz71FPPg_uc_GcfRg";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+const STATUSES=["Pending","In Progress","Responded","Closed"];
+
+let enquiries=[];
+let currentUserId=null;
+let authReady=false;
+let redirecting=false;
+
+const $=id=>document.getElementById(id);
+$("year").textContent=new Date().getFullYear();
+
+function esc(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[c]);
+}
+
+function showMessage(text,type){
+ $("message").textContent=text;
+ $("message").className="message "+type;
+}
+
+function clearMessage(){
+ $("message").textContent="";
+ $("message").className="message";
+}
+
+function dateText(value){
+ if(!value)return "—";
+ const d=new Date(value);
+ return isNaN(d.getTime())?"—":d.toLocaleString("en-IN",{
+  day:"2-digit",month:"short",year:"numeric",
+  hour:"2-digit",minute:"2-digit"
+ });
+}
+
+function statusClass(status){
+ return String(status||"").toLowerCase().replace(/\s+/g,"-");
+}
+
+/* ADMIN AUTHENTICATION */
+
+function redirectToLogin(reason){
+ if(redirecting)return;
+
+ redirecting=true;
+ authReady=false;
+ document.body.classList.remove("auth-ready");
+
+ if(reason)console.warn(reason);
+ location.replace("admin-login.html");
+}
+
+async function checkAdminAccess(expectedUserId=null){
+ const {data:{session},error:sessionError}=await db.auth.getSession();
+
+ if(sessionError)throw sessionError;
+
+ if(!session||!session.user){
+  redirectToLogin("Administrator session not found.");
+  return null;
+ }
+
+ const {data:{user},error:userError}=await db.auth.getUser();
+
+ if(userError||!user||user.id!==session.user.id){
+  redirectToLogin("Unable to verify authenticated user.");
+  return null;
+ }
+
+ if(expectedUserId&&user.id!==expectedUserId){
+  redirectToLogin("Authenticated account changed.");
+  return null;
+ }
+
+ const {data:allowed,error:roleError}=await db.rpc("has_role",{
+  required_roles:["owner","admin","support"]
+ });
+
+ if(roleError)throw roleError;
+
+ if(allowed!==true){
+  redirectToLogin("Administrator access required.");
+  return null;
+ }
+
+ currentUserId=user.id;
+ return user;
+}
+
+async function ensureAdminSession(){
+ if(redirecting||!authReady)return false;
+
+ try{
+  const user=await checkAdminAccess(currentUserId);
+  return !!user&&!redirecting;
+ }catch(error){
+  console.error("Admin verification failed:",error);
+  showMessage("Could not verify administrator permissions. Please refresh or sign in again.","error");
+  return false;
+ }
+}
+
+async function verifyAdmin(){
+ try{
+  const user=await checkAdminAccess();
+
+  if(!user||redirecting)return;
+
+  authReady=true;
+  document.body.classList.add("auth-ready");
+  $("loading").style.display="none";
+  $("content").style.display="block";
+
+  await loadEnquiries();
+
+ }catch(error){
+  console.error("Admin authentication error:",error);
+  $("loading").textContent="Unable to verify administrator access. Please refresh or sign in again.";
+ }
+}
+
+/* AUTH STATE MONITOR */
+
+db.auth.onAuthStateChange((event,session)=>{
+ if(!authReady)return;
+
+ if(event==="SIGNED_OUT"||!session||!session.user){
+  redirectToLogin("Administrator signed out.");
+  return;
+ }
+
+ if(currentUserId&&session.user.id!==currentUserId){
+  redirectToLogin("Account changed. Please sign in again.");
+ }
+});
+
+/* LOAD ENQUIRIES */
+
+async function loadEnquiries(){
+ if(!await ensureAdminSession())return;
+
+ clearMessage();
+ $("enquiryList").innerHTML='<div class="empty">Loading enquiries...</div>';
+ $("refreshBtn").disabled=true;
+
+ try{
+  if(!await ensureAdminSession())return;
+
+  const {data,error}=await db
+   .from("enquiries")
+   .select("id,user_id,name,email,phone,subject,message,status,admin_notes,created_at")
+   .order("created_at",{ascending:false})
+   .limit(2000);
+
+  if(error)throw error;
+
+  if(!await ensureAdminSession())return;
+
+  enquiries=data||[];
+  updateStats();
+  renderEnquiries();
+
+ }catch(error){
+  console.error(error);
+  $("enquiryList").innerHTML='<div class="empty">Unable to load enquiries.</div>';
+  showMessage("Could not load enquiries: "+error.message,"error");
+ }finally{
+  $("refreshBtn").disabled=false;
+ }
+}
+
+/* STATISTICS */
+
+function updateStats(){
+ $("total").textContent=enquiries.length;
+ $("pending").textContent=enquiries.filter(e=>e.status==="Pending").length;
+ $("progress").textContent=enquiries.filter(e=>e.status==="In Progress").length;
+ $("resolved").textContent=enquiries.filter(e=>["Responded","Closed"].includes(e.status)).length;
+}
+
+/* SEARCH AND FILTER */
+
+function filteredEnquiries(){
+ const q=$("search").value.trim().toLowerCase();
+ const status=$("filter").value;
+
+ return enquiries.filter(e=>{
+  if(status!=="all"&&e.status!==status)return false;
+
+  if(q){
+   const text=[
+    e.name,e.email,e.phone,e.subject,e.message,e.user_id,e.status
+   ].join(" ").toLowerCase();
+
+   if(!text.includes(q))return false;
+  }
+
+  return true;
+ });
+}
+
+/* RENDER ENQUIRIES */
+
+function renderEnquiries(){
+ const list=filteredEnquiries();
+ $("resultCount").textContent=list.length+" enquiries";
+
+ if(!list.length){
+  $("enquiryList").innerHTML='<div class="empty">No enquiries found.</div>';
+  return;
+ }
+
+ $("enquiryList").innerHTML=list.map(e=>`
+  <article class="enquiry">
+   <div class="enquiry-info">
+    <div class="enquiry-title">${esc(e.name)}</div>
+    <div class="enquiry-subject">${esc(e.subject||"No subject")}</div>
+    <div class="enquiry-preview">${esc((e.message||"").length>170?(e.message||"").slice(0,170)+"…":e.message||"")}</div>
+    <div class="enquiry-meta">
+     <span>${esc(e.email||"No email")}</span>
+     <span>${esc(e.phone||"No phone")}</span>
+     <span>${esc(dateText(e.created_at))}</span>
+    </div>
+   </div>
+
+   <div class="enquiry-side">
+    <span class="status ${esc(statusClass(e.status))}">${esc(e.status||"Unknown")}</span>
+    <div class="enquiry-actions">
+     <button class="small-btn" data-open="${esc(e.id)}">View Details</button>
+    </div>
+   </div>
+  </article>
+ `).join("");
+}
+
+/* OPEN DETAILS */
+
+async function openEnquiry(id){
+ if(!await ensureAdminSession())return;
+
+ const e=enquiries.find(item=>String(item.id)===String(id));
+ if(!e)return;
+
+ $("enquiryId").value=e.id;
+ $("customerName").value=e.name||"";
+ $("customerEmail").value=e.email||"";
+ $("customerPhone").value=e.phone||"";
+ $("customerId").value=e.user_id||"Guest enquiry";
+ $("subject").value=e.subject||"";
+ $("customerMessage").value=e.message||"";
+ $("adminNotes").value=e.admin_notes||"";
+
+ const status=$("enquiryStatus");
+ status.innerHTML="";
+
+ const options=[...STATUSES];
+ if(e.status&&!options.includes(e.status))options.unshift(e.status);
+
+ options.forEach(value=>{
+  const option=document.createElement("option");
+  option.value=value;
+  option.textContent=value;
+  status.appendChild(option);
+ });
+
+ status.value=e.status||"Pending";
+
+ const links=$("contactLinks");
+ links.innerHTML="";
+
+ if(e.email){
+  const a=document.createElement("a");
+  a.href="mailto:"+e.email;
+  a.textContent="✉ Email Customer";
+  links.appendChild(a);
+ }
+
+ if(e.phone){
+  const tel=e.phone.replace(/[^\d+]/g,"");
+  if(tel){
+   const a=document.createElement("a");
+   a.href="tel:"+tel;
+   a.textContent="☎ Call Customer";
+   links.appendChild(a);
+  }
+ }
+
+ $("modalBackdrop").style.display="flex";
+}
+
+function closeModal(){
+ $("modalBackdrop").style.display="none";
+}
+
+/* SAVE STATUS AND ADMIN NOTES */
+
+async function saveEnquiry(event){
+ event.preventDefault();
+ clearMessage();
+
+ if(!await ensureAdminSession())return;
+
+ const id=$("enquiryId").value;
+ const status=$("enquiryStatus").value;
+ const notes=$("adminNotes").value.trim();
+
+ if(!id){
+  alert("Invalid enquiry. Please reopen it and try again.");
+  return;
+ }
+
+ if(!STATUSES.includes(status)){
+  alert("Invalid enquiry status.");
+  return;
+ }
+
+ const button=$("saveBtn");
+ button.disabled=true;
+ button.textContent="Saving...";
+
+ try{
+  if(!await ensureAdminSession())return;
+
+  const {data,error}=await db
+   .from("enquiries")
+   .update({
+    status:status,
+    admin_notes:notes
+   })
+   .eq("id",id)
+   .select("id");
+
+  if(error)throw error;
+
+  if(!data||data.length===0){
+   throw new Error("No enquiry was updated. Check your admin RLS UPDATE policy.");
+  }
+
+  const item=enquiries.find(e=>String(e.id)===String(id));
+  if(item){
+   item.status=status;
+   item.admin_notes=notes;
+  }
+
+  closeModal();
+  updateStats();
+  renderEnquiries();
+  showMessage("Enquiry updated successfully.","success");
+
+ }catch(error){
+  console.error(error);
+  alert("Could not save enquiry: "+error.message);
+ }finally{
+  button.disabled=false;
+  button.textContent="Save Changes";
+ }
+}
+
+/* EVENTS */
+
+$("enquiryList").addEventListener("click",event=>{
+ const button=event.target.closest("[data-open]");
+ if(button)openEnquiry(button.dataset.open);
+});
+
+$("editForm").addEventListener("submit",saveEnquiry);
+$("closeModal").addEventListener("click",closeModal);
+
+$("modalBackdrop").addEventListener("click",event=>{
+ if(event.target===$("modalBackdrop"))closeModal();
+});
+
+$("search").addEventListener("input",renderEnquiries);
+$("filter").addEventListener("change",renderEnquiries);
+$("refreshBtn").addEventListener("click",loadEnquiries);
+
+verifyAdmin();
+</script>
+</body>
+</html>

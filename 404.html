@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0A1931">
+  <meta name="description" content="The page you're looking for could not be found. Return to ECHOX homepage.">
+  <title>404 - Page Not Found | ECHOX</title>
+
+  <style>
+    :root {
+      --navy: #0A1931;
+      --blue: #1A3D63;
+      --medium: #4A7FA7;
+      --light: #B3CFE5;
+      --white: #F6FAFD;
+      --muted: #91A8BC;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: Arial, Helvetica, sans-serif;
+      background:
+        radial-gradient(circle at 50% 40%, rgba(74,127,167,0.16), transparent 38%),
+        linear-gradient(145deg, #071326, var(--navy), #102947);
+      color: var(--white);
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      width: 320px;
+      height: 320px;
+      border: 1px solid rgba(179,207,229,0.08);
+      border-radius: 50%;
+      pointer-events: none;
+      animation: float 12s ease-in-out infinite alternate;
+    }
+
+    body::before {
+      top: -150px;
+      left: -120px;
+    }
+
+    body::after {
+      bottom: -170px;
+      right: -120px;
+      width: 420px;
+      height: 420px;
+      animation-delay: -5s;
+    }
+
+    @keyframes float {
+      from { transform: translateY(0) rotate(0deg); }
+      to { transform: translateY(35px) rotate(15deg); }
+    }
+
+    header {
+      width: 100%;
+      padding: 25px 7%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      z-index: 2;
+    }
+
+    .logo {
+      color: var(--white);
+      text-decoration: none;
+      font-size: 27px;
+      font-weight: 800;
+      letter-spacing: 4px;
+    }
+
+    .logo span {
+      color: var(--light);
+    }
+
+    .header-label {
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 50px 20px 80px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .error-content {
+      width: 100%;
+      max-width: 650px;
+      text-align: center;
+      animation: appear 0.8s ease both;
+    }
+
+    @keyframes appear {
+      from {
+        opacity: 0;
+        transform: translateY(25px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .error-code {
+      font-size: clamp(110px, 27vw, 220px);
+      line-height: 0.95;
+      font-weight: 900;
+      letter-spacing: -12px;
+      background: linear-gradient(135deg, #F6FAFD 10%, #B3CFE5 50%, #4A7FA7 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 15px 60px rgba(74,127,167,0.12);
+      user-select: none;
+    }
+
+    .error-line {
+      width: 65px;
+      height: 3px;
+      margin: 30px auto;
+      background: var(--medium);
+      border-radius: 10px;
+    }
+
+    h1 {
+      font-size: clamp(25px, 5vw, 38px);
+      margin-bottom: 16px;
+      font-weight: 700;
+    }
+
+    .description {
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.8;
+      max-width: 470px;
+      margin: 0 auto;
+    }
+
+    .buttons {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 35px;
+    }
+
+    .btn {
+      min-width: 155px;
+      padding: 15px 24px;
+      border-radius: 7px;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: 0.25s ease;
+      border: 1px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+    }
+
+    .btn-primary {
+      background: var(--light);
+      color: var(--navy);
+    }
+
+    .btn-primary:hover {
+      background: var(--white);
+      transform: translateY(-3px);
+      box-shadow: 0 10px 25px rgba(179,207,229,0.15);
+    }
+
+    .btn-secondary {
+      background: rgba(255,255,255,0.04);
+      color: var(--white);
+      border-color: rgba(179,207,229,0.25);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(179,207,229,0.12);
+      border-color: var(--light);
+      transform: translateY(-3px);
+    }
+
+    .help-text {
+      margin-top: 35px;
+      color: #718BA3;
+      font-size: 13px;
+    }
+
+    .help-text a {
+      color: var(--light);
+      text-decoration: none;
+    }
+
+    .help-text a:hover {
+      text-decoration: underline;
+    }
+
+    footer {
+      text-align: center;
+      padding: 22px 15px;
+      border-top: 1px solid rgba(179,207,229,0.09);
+      color: #718BA3;
+      font-size: 12px;
+      position: relative;
+      z-index: 2;
+    }
+
+    footer span {
+      color: var(--light);
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    @media (max-width: 480px) {
+      header {
+        padding: 22px 6%;
+      }
+
+      .logo {
+        font-size: 23px;
+      }
+
+      .header-label {
+        font-size: 9px;
+        letter-spacing: 1px;
+      }
+
+      main {
+        padding: 35px 20px 55px;
+      }
+
+      .error-code {
+        letter-spacing: -7px;
+      }
+
+      .description {
+        font-size: 14px;
+      }
+
+      .buttons {
+        flex-direction: column;
+        align-items: stretch;
+        max-width: 280px;
+        margin-left: auto;
+        margin-right: auto;
+      }
+
+      .btn {
+        width: 100%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <a href="index.html" class="logo" aria-label="ECHOX Home">
+      ECHO<span>X</span>
+    </a>
+    <div class="header-label">Digital Experiences</div>
+  </header>
+
+  <main>
+    <section class="error-content" aria-labelledby="error-title">
+
+      <div class="error-code" aria-label="Error 404">404</div>
+
+      <div class="error-line"></div>
+
+      <h1 id="error-title">Page Not Found</h1>
+
+      <p class="description">
+        Looks like you've wandered into the unknown.
+        The page you're searching for may have been moved,
+        deleted, or the link might be incorrect.
+      </p>
+
+      <div class="buttons">
+        <a href="index.html" class="btn btn-primary">
+          <span aria-hidden="true">⌂</span>
+          Back to Home
+        </a>
+
+        <button type="button" class="btn btn-secondary" id="goBackBtn">
+          <span aria-hidden="true">←</span>
+          Go Back
+        </button>
+      </div>
+
+      <p class="help-text">
+        Still need help?
+        <a href="contact.html">Contact ECHOX</a>
+      </p>
+
+    </section>
+  </main>
+
+  <footer>
+    © <span id="year"></span> <span>ECHOX</span>. All rights reserved.
+  </footer>
+
+  <script>
+    // Automatically update copyright year
+    document.getElementById("year").textContent =
+      new Date().getFullYear();
+
+    // Go back only when a previous page exists
+    document.getElementById("goBackBtn").addEventListener("click", function () {
+      if (window.history.length > 1) {
+        window.history.back();
+      } else {
+        window.location.href = "index.html";
+      }
+    });
+  </script>
+
+</body>
+</html>

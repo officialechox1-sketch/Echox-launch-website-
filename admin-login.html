@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Login | ECHOX</title>
+<meta name="robots" content="noindex,nofollow">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root{
+  --navy:#0A1931;
+  --blue:#1A3D63;
+  --medium:#4A7FA7;
+  --light:#B3CFE5;
+  --white:#F6FAFD;
+  --muted:#91A8BC;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  min-height:100vh;
+  font-family:Arial,Helvetica,sans-serif;
+  background:
+    radial-gradient(circle at 50% 40%,rgba(74,127,167,.16),transparent 38%),
+    linear-gradient(145deg,#071326,var(--navy),#102947);
+  color:var(--white);
+  display:flex;
+  flex-direction:column;
+}
+header{
+  padding:22px 7%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+.logo{
+  color:var(--white);
+  font-size:25px;
+  font-weight:800;
+  letter-spacing:3px;
+  text-decoration:none;
+}
+.logo span{color:var(--light)}
+.home-link{
+  color:var(--light);
+  text-decoration:none;
+  font-size:14px;
+}
+.home-link:hover{color:white}
+main{
+  flex:1;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:35px 20px 55px;
+}
+.card{
+  width:100%;
+  max-width:440px;
+  padding:40px 34px;
+  border:1px solid rgba(179,207,229,.18);
+  border-radius:20px;
+  background:rgba(10,25,49,.72);
+  box-shadow:0 20px 65px rgba(0,0,0,.28);
+  backdrop-filter:blur(14px);
+}
+.admin-icon{
+  width:65px;
+  height:65px;
+  display:grid;
+  place-items:center;
+  margin:0 auto 22px;
+  border-radius:19px;
+  background:rgba(74,127,167,.17);
+  border:1px solid rgba(179,207,229,.2);
+  font-size:29px;
+}
+h1{
+  text-align:center;
+  font-size:27px;
+  margin-bottom:10px;
+}
+.subtitle{
+  text-align:center;
+  color:var(--muted);
+  font-size:14px;
+  line-height:1.7;
+  margin-bottom:30px;
+}
+.admin-label{
+  display:block;
+  width:max-content;
+  margin:0 auto 22px;
+  padding:7px 13px;
+  border-radius:30px;
+  border:1px solid rgba(179,207,229,.2);
+  background:rgba(74,127,167,.12);
+  color:var(--light);
+  font-size:11px;
+  letter-spacing:1.5px;
+  font-weight:700;
+}
+label{
+  display:block;
+  color:var(--light);
+  font-size:13px;
+  margin-bottom:9px;
+}
+input{
+  width:100%;
+  padding:15px;
+  border-radius:10px;
+  border:1px solid rgba(179,207,229,.22);
+  outline:none;
+  background:#071326;
+  color:var(--white);
+  font-size:15px;
+  margin-bottom:20px;
+}
+input:focus{border-color:var(--medium)}
+input::placeholder{color:#71869a}
+.password-wrap{position:relative}
+.password-wrap input{padding-right:65px}
+.toggle{
+  position:absolute;
+  right:12px;
+  top:14px;
+  background:none;
+  border:0;
+  color:var(--light);
+  font-size:12px;
+  cursor:pointer;
+}
+.submit-btn{
+  width:100%;
+  padding:15px;
+  border:0;
+  border-radius:10px;
+  background:linear-gradient(120deg,var(--medium),var(--blue));
+  color:white;
+  font-size:15px;
+  font-weight:700;
+  cursor:pointer;
+  transition:.2s;
+}
+.submit-btn:hover{filter:brightness(1.15);transform:translateY(-1px)}
+.submit-btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
+.forgot{
+  display:block;
+  text-align:right;
+  margin-top:-7px;
+  margin-bottom:22px;
+  color:var(--light);
+  font-size:13px;
+  text-decoration:none;
+}
+.forgot:hover{color:white}
+.message{
+  display:none;
+  padding:13px;
+  border-radius:9px;
+  margin-bottom:18px;
+  font-size:13px;
+  line-height:1.6;
+}
+.message.error{
+  display:block;
+  background:rgba(220,70,70,.12);
+  border:1px solid rgba(220,100,100,.35);
+  color:#ffb6b6;
+}
+.message.info{
+  display:block;
+  background:rgba(74,127,167,.12);
+  border:1px solid rgba(179,207,229,.25);
+  color:var(--light);
+}
+.security-note{
+  margin-top:24px;
+  padding:13px;
+  border-radius:9px;
+  background:rgba(74,127,167,.08);
+  border:1px solid rgba(179,207,229,.12);
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.6;
+  text-align:center;
+}
+footer{
+  padding:20px;
+  text-align:center;
+  color:var(--muted);
+  font-size:12px;
+}
+@media(max-width:480px){
+  header{padding:20px 6%}
+  .card{padding:32px 23px}
+  h1{font-size:24px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <a href="index.html" class="logo">ECHO<span>X</span></a>
+  <a href="index.html" class="home-link">Visit Website</a>
+</header>
+
+<main>
+  <section class="card">
+
+    <div class="admin-icon">🛡️</div>
+
+    <span class="admin-label">RESTRICTED ACCESS</span>
+
+    <h1>Admin Login</h1>
+
+    <p class="subtitle">
+      Sign in with your authorized ECHOX administrator account.
+    </p>
+
+    <div id="message" class="message" role="alert"></div>
+
+    <form id="adminLoginForm">
+
+      <label for="email">Admin Email Address</label>
+      <input
+        type="email"
+        id="email"
+        placeholder="Enter admin email"
+        autocomplete="username"
+        required
+      >
+
+      <label for="password">Password</label>
+
+      <div class="password-wrap">
+        <input
+          type="password"
+          id="password"
+          placeholder="Enter your password"
+          autocomplete="current-password"
+          required
+        >
+        <button type="button" class="toggle" id="togglePassword">
+          Show
+        </button>
+      </div>
+
+      <a href="forgot-password.html" class="forgot">
+        Forgot password?
+      </a>
+
+      <button type="submit" class="submit-btn" id="loginBtn">
+        Secure Login
+      </button>
+
+    </form>
+
+    <div class="security-note">
+      <strong>Protected administrator area.</strong><br>
+      Access is verified against your ECHOX database roles.
+      Unauthorized accounts cannot access the dashboard.
+    </div>
+
+  </section>
+</main>
+
+<footer>
+  © <span id="year"></span> ECHOX. All rights reserved.
+</footer>
+
+<script>
+document.getElementById("year").textContent =
+  new Date().getFullYear();
+
+const SUPABASE_URL =
+  "https://qpbwoeomaqhmbuvgfmwu.supabase.co";
+
+const SUPABASE_KEY =
+  "sb_publishable_oJSarwuE35OUNOOz71FPPg_uc_GcfRg";
+
+const db = supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const form = document.getElementById("adminLoginForm");
+const emailInput = document.getElementById("email");
+const passwordInput = document.getElementById("password");
+const loginBtn = document.getElementById("loginBtn");
+const messageBox = document.getElementById("message");
+
+function showMessage(text,type){
+  messageBox.textContent = text;
+  messageBox.className = "message " + type;
+}
+
+document.getElementById("togglePassword").addEventListener("click",()=>{
+  const visible = passwordInput.type === "text";
+  passwordInput.type = visible ? "password" : "text";
+  document.getElementById("togglePassword").textContent =
+    visible ? "Show" : "Hide";
+});
+
+// Check whether an existing session belongs to an administrator.
+async function checkExistingAdminSession(){
+  try{
+    const {data,error} = await db.auth.getSession();
+    if(error || !data.session) return;
+
+    const {data:isAdmin,error:roleError} = await db.rpc(
+      "has_role",
+      {
+        required_roles:["owner","admin","support"]
+      }
+    );
+
+    if(!roleError && isAdmin === true){
+      window.location.replace("admin-dashboard.html");
+    }
+  }catch(error){
+    console.error("Existing session check:",error);
+  }
+}
+
+form.addEventListener("submit",async(e)=>{
+  e.preventDefault();
+
+  const email = emailInput.value.trim().toLowerCase();
+  const password = passwordInput.value;
+
+  if(!email || !password){
+    showMessage("Please enter your email and password.","error");
+    return;
+  }
+
+  loginBtn.disabled = true;
+  loginBtn.textContent = "Verifying Access...";
+  messageBox.className = "message";
+
+  try{
+
+    // Step 1: Authenticate using Supabase Auth.
+    const {data,error} = await db.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if(error) throw error;
+
+    if(!data.user || !data.session){
+      throw new Error("Authentication could not be completed.");
+    }
+
+    // Step 2: Check the user's actual database role.
+    const {data:isAdmin,error:roleError} = await db.rpc(
+      "has_role",
+      {
+        required_roles:["owner","admin","support"]
+      }
+    );
+
+    if(roleError){
+      console.error("Role verification error:",roleError);
+      await db.auth.signOut();
+      throw new Error(
+        "Administrator verification failed. Please contact the system owner."
+      );
+    }
+
+    // Step 3: Reject authenticated customers without admin roles.
+    if(isAdmin !== true){
+      await db.auth.signOut();
+      throw new Error(
+        "Access denied. This account is not authorized to access the admin panel."
+      );
+    }
+
+    // Step 4: Authorized admin.
+    showMessage("Access verified. Opening admin dashboard...","info");
+
+    window.location.replace("admin-dashboard.html");
+
+  }catch(error){
+
+    console.error("Admin login error:",error);
+
+    showMessage(
+      error.message || "Login failed. Please try again.",
+      "error"
+    );
+
+    loginBtn.disabled = false;
+    loginBtn.textContent = "Secure Login";
+  }
+});
+
+// Redirect an already authenticated admin.
+checkExistingAdminSession();
+</script>
+
+</body>
+</html>

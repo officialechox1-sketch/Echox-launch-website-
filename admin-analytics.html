@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analytics | ECHOX Admin</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+  --navy:#0A1931;
+  --blue:#1A3D63;
+  --medium:#4A7FA7;
+  --light:#B3CFE5;
+  --white:#F6FAFD;
+  --muted:#91A8BC;
+  --border:rgba(179,207,229,.14);
+  --panel:rgba(246,250,253,.055);
+  --green:#51d6a0;
+  --red:#ff8888;
+}
+
+* {box-sizing:border-box;margin:0;padding:0}
+
+body {
+  min-height:100vh;
+  font-family:Arial,sans-serif;
+  background:
+    radial-gradient(circle at 50% 40%,rgba(74,127,167,.16),transparent 38%),
+    linear-gradient(145deg,#071326,var(--navy),#102947);
+  color:var(--white);
+  visibility:hidden;
+}
+
+body.auth-ready {visibility:visible}
+
+button,select {font:inherit}
+a {color:inherit;text-decoration:none}
+
+.header {
+  min-height:70px;
+  padding:14px 5%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  border-bottom:1px solid var(--border);
+  background:rgba(7,19,38,.7);
+  backdrop-filter:blur(14px);
+}
+
+.logo {font-size:23px;font-weight:900;letter-spacing:3px}
+.logo span {color:var(--light)}
+.header-right {display:flex;align-items:center;gap:17px}
+.back-link {color:var(--light);font-size:13px}
+
+.container {width:min(1250px,94%);margin:30px auto 60px}
+
+.heading {
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  flex-wrap:wrap;
+  gap:18px;
+  margin-bottom:25px;
+}
+
+.heading h1 {font-size:29px;margin-bottom:8px}
+.heading p {color:var(--muted);font-size:13px;line-height:1.6}
+
+.filter-area {display:flex;gap:8px;flex-wrap:wrap}
+
+.filter {
+  padding:10px 15px;
+  border:1px solid var(--border);
+  border-radius:8px;
+  color:var(--light);
+  background:rgba(246,250,253,.04);
+  cursor:pointer;
+  font-size:12px;
+}
+
+.filter.active {background:var(--medium);color:white;border-color:var(--medium)}
+.filter:disabled {opacity:.5;cursor:not-allowed}
+
+.btn {
+  padding:10px 15px;
+  border:0;
+  border-radius:8px;
+  color:white;
+  background:var(--medium);
+  cursor:pointer;
+  font-size:12px;
+  font-weight:bold;
+}
+
+.btn:disabled {opacity:.5;cursor:not-allowed}
+
+.grid {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:15px;
+  margin-bottom:20px;
+}
+
+.stat {
+  padding:19px;
+  border:1px solid var(--border);
+  background:var(--panel);
+  border-radius:14px;
+  min-width:0;
+}
+
+.stat-label {color:var(--muted);font-size:12px;margin-bottom:14px}
+.stat-value {font-size:29px;font-weight:800;overflow-wrap:anywhere}
+.stat-note {color:var(--muted);font-size:11px;margin-top:9px;line-height:1.5}
+
+.section {
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:15px;
+  padding:21px;
+  margin-bottom:20px;
+  min-width:0;
+}
+
+.section-heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-bottom:19px;
+}
+
+.section-heading h2 {font-size:17px}
+.section-heading span {color:var(--muted);font-size:11px}
+
+.chart-wrap {width:100%;overflow:hidden;min-height:240px}
+
+#trafficChart {
+  display:block;
+  width:100%;
+  height:240px;
+  overflow:visible;
+}
+
+.chart-empty {
+  min-height:220px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  color:var(--muted);
+  font-size:13px;
+}
+
+.two-columns {
+  display:grid;
+  grid-template-columns:1.2fr .8fr;
+  gap:20px;
+}
+
+.table-wrap {overflow-x:auto}
+
+table {width:100%;border-collapse:collapse;min-width:350px}
+
+th,td {
+  padding:13px 10px;
+  border-bottom:1px solid var(--border);
+  text-align:left;
+  font-size:12px;
+}
+
+th {color:var(--muted);font-weight:600}
+td {color:var(--white)}
+td.muted {color:var(--muted)}
+
+.page-name {max-width:250px;overflow-wrap:anywhere}
+
+.bar-list {display:flex;flex-direction:column;gap:17px}
+.bar-item {min-width:0}
+
+.bar-label {
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  font-size:12px;
+  margin-bottom:8px;
+}
+
+.bar-label span:first-child {color:var(--light);overflow-wrap:anywhere}
+.bar-label span:last-child {font-weight:bold}
+
+.bar-track {
+  height:7px;
+  border-radius:10px;
+  background:rgba(179,207,229,.12);
+  overflow:hidden;
+}
+
+.bar-fill {
+  height:100%;
+  border-radius:10px;
+  background:linear-gradient(90deg,var(--blue),var(--light));
+  width:0;
+  transition:width .3s;
+}
+
+.empty {text-align:center;padding:25px 10px;color:var(--muted);font-size:13px}
+
+.message {
+  padding:13px 15px;
+  margin-bottom:18px;
+  border-radius:9px;
+  font-size:13px;
+  display:none;
+  overflow-wrap:anywhere;
+}
+
+.message.error {
+  display:block;
+  color:var(--red);
+  background:rgba(255,100,100,.1);
+  border:1px solid rgba(255,100,100,.2);
+}
+
+.message.success {
+  display:block;
+  color:var(--green);
+  background:rgba(81,214,160,.1);
+  border:1px solid rgba(81,214,160,.2);
+}
+
+.loading {text-align:center;padding:70px 15px;color:var(--light)}
+
+.footer {text-align:center;padding:25px;color:var(--muted);font-size:12px}
+
+@media(max-width:850px) {
+  .grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .two-columns {grid-template-columns:1fr}
+}
+
+@media(max-width:500px) {
+  .container {margin-top:23px}
+  .heading h1 {font-size:25px}
+  .stat {padding:15px}
+  .stat-value {font-size:24px}
+  .section {padding:16px}
+  .filter {padding:9px 11px}
+  .header {padding:14px 4%}
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+  <a href="admin-dashboard.html" class="logo">ECHO<span>X</span></a>
+
+  <div class="header-right">
+    <a href="admin-dashboard.html" class="back-link">← Dashboard</a>
+  </div>
+</header>
+
+<main class="container">
+
+  <div id="loading" class="loading">
+    Verifying administrator access...
+  </div>
+
+  <div id="analyticsContent" style="display:none">
+
+    <div class="heading">
+      <div>
+        <h1>Analytics</h1>
+        <p>Monitor ECHOX website traffic and platform activity.</p>
+        <p id="dateDescription">Loading analytics...</p>
+      </div>
+
+      <div class="filter-area">
+        <button class="filter" data-days="7">7 Days</button>
+        <button class="filter active" data-days="30">30 Days</button>
+        <button class="filter" data-days="90">90 Days</button>
+        <button class="btn" id="refreshButton">↻ Refresh</button>
+      </div>
+    </div>
+
+    <div id="errorMessage" class="message"></div>
+
+    <div class="grid">
+      <div class="stat">
+        <div class="stat-label">Total Events</div>
+        <div class="stat-value" id="totalEvents">—</div>
+        <div class="stat-note">Recorded analytics events</div>
+      </div>
+
+      <div class="stat">
+        <div class="stat-label">Page Views</div>
+        <div class="stat-value" id="pageViews">—</div>
+        <div class="stat-note">Recognised page-view events</div>
+      </div>
+
+      <div class="stat">
+        <div class="stat-label">Unique Visitors</div>
+        <div class="stat-value" id="uniqueVisitors">—</div>
+        <div class="stat-note">Distinct session IDs</div>
+      </div>
+
+      <div class="stat">
+        <div class="stat-label">Authenticated Users</div>
+        <div class="stat-value" id="authenticatedUsers">—</div>
+        <div class="stat-note">Distinct user IDs in events</div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="stat">
+        <div class="stat-label">Registered Customers</div>
+        <div class="stat-value" id="totalCustomers">—</div>
+        <div class="stat-note">Profiles in the database</div>
+      </div>
+
+      <div class="stat">
+        <div class="stat-label">Published Websites</div>
+        <div class="stat-value" id="publishedWebsites">—</div>
+        <div class="stat-note">Published portfolio entries</div>
+      </div>
+
+      <div class="stat">
+        <div class="stat-label">Unpublished Websites</div>
+        <div class="stat-value" id="unpublishedWebsites">—</div>
+        <div class="stat-note">Unpublished portfolio entries</div>
+      </div>
+
+      <div class="stat">
+        <div class="stat-label">Average Daily Events</div>
+        <div class="stat-value" id="averageEvents">—</div>
+        <div class="stat-note">Events per selected day</div>
+      </div>
+    </div>
+
+    <section class="section">
+      <div class="section-heading">
+        <h2>Website Traffic</h2>
+        <span id="chartPeriod">Last 30 days</span>
+      </div>
+
+      <div class="chart-wrap" id="chartContainer">
+        <svg id="trafficChart"
+          viewBox="0 0 900 240"
+          role="img"
+          aria-label="Daily website events chart">
+        </svg>
+      </div>
+    </section>
+
+    <div class="two-columns">
+      <section class="section">
+        <div class="section-heading">
+          <h2>Popular Pages</h2>
+          <span>By recorded events</span>
+        </div>
+
+        <div id="popularPages" class="bar-list">
+          <div class="empty">Loading page statistics...</div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-heading">
+          <h2>Event Breakdown</h2>
+          <span>Event categories</span>
+        </div>
+
+        <div id="eventBreakdown" class="bar-list">
+          <div class="empty">Loading event statistics...</div>
+        </div>
+      </section>
+    </div>
+
+    <section class="section">
+      <div class="section-heading">
+        <h2>Recent Activity</h2>
+        <span>Latest recorded events</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Event</th>
+              <th>Page</th>
+              <th>Time</th>
+            </tr>
+          </thead>
+
+          <tbody id="recentEvents">
+            <tr>
+              <td colspan="3" class="muted">Loading events...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <p class="stat-note" id="dataNote">
+      Analytics are calculated from events stored in Supabase.
+    </p>
+
+  </div>
+</main>
+
+<footer class="footer">
+  © <span id="year"></span> ECHOX. All rights reserved.
+</footer>
+
+<script>
+"use strict";
+
+/* SUPABASE CONFIGURATION */
+
+const SUPABASE_URL =
+  "https://qpbwoeomaqhmbuvgfmwu.supabase.co";
+
+const SUPABASE_KEY =
+  "sb_publishable_oJSarwuE35OUNOOz71FPPg_uc_GcfRg";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+/* STATE */
+
+let currentUser = null;
+let selectedDays = 30;
+let loadingData = false;
+let refreshRequested = false;
+let authReady = false;
+let redirecting = false;
+
+document.getElementById("year").textContent =
+  new Date().getFullYear();
+
+/* HELPERS */
+
+function formatNumber(value) {
+  return Number(value || 0).toLocaleString("en-IN", {
+    maximumFractionDigits:1
+  });
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[char]);
+}
+
+function showError(message) {
+  const element = document.getElementById("errorMessage");
+  element.textContent = message;
+  element.className = "message error";
+}
+
+function clearError() {
+  const element = document.getElementById("errorMessage");
+  element.textContent = "";
+  element.className = "message";
+}
+
+function startOfDay(date) {
+  const result = new Date(date);
+  result.setHours(0,0,0,0);
+  return result;
+}
+
+function getDateKey(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth()+1).padStart(2,"0");
+  const day = String(date.getDate()).padStart(2,"0");
+
+  return `${year}-${month}-${day}`;
+}
+
+function redirectToAdminLogin() {
+  if (redirecting) return;
+
+  redirecting = true;
+  authReady = false;
+  currentUser = null;
+
+  document.body.classList.remove("auth-ready");
+  window.location.replace("admin-login.html");
+}
+
+/* ADMIN AUTHORIZATION */
+
+async function verifyAdminRole() {
+  const {data,error} = await db.rpc("has_role", {
+    required_roles:["owner","admin","support"]
+  });
+
+  if (error) {
+    console.error("Role verification failed:",error);
+    return false;
+  }
+
+  return data === true;
+}
+
+async function verifyCurrentAdmin() {
+  if (redirecting) return false;
+
+  const {data,error} = await db.auth.getUser();
+
+  if (error || !data?.user) {
+    redirectToAdminLogin();
+    return false;
+  }
+
+  if (currentUser && data.user.id !== currentUser.id) {
+    redirectToAdminLogin();
+    return false;
+  }
+
+  currentUser = data.user;
+
+  const allowed = await verifyAdminRole();
+
+  if (!allowed) {
+    redirectToAdminLogin();
+    return false;
+  }
+
+  return true;
+}
+
+async function verifyAdminAccess() {
+  try {
+    const {
+      data:{session},
+      error
+    } = await db.auth.getSession();
+
+    if (error || !session?.user) {
+      redirectToAdminLogin();
+      return;
+    }
+
+    currentUser = session.user;
+
+    const allowed = await verifyCurrentAdmin();
+
+    if (!allowed) return;
+
+    authReady = true;
+    document.body.classList.add("auth-ready");
+
+    document.getElementById("loading").style.display = "none";
+    document.getElementById("analyticsContent").style.display = "block";
+
+    await loadAnalytics();
+
+  } catch (error) {
+    console.error("Admin verification error:",error);
+
+    document.getElementById("loading").textContent =
+      "Unable to verify administrator access. Please try again.";
+  }
+}
+
+/* AUTH STATE MONITORING */
+
+db.auth.onAuthStateChange((event,session) => {
+  if (!authReady || redirecting) return;
+
+  if (event === "SIGNED_OUT" || !session?.user) {
+    redirectToAdminLogin();
+    return;
+  }
+
+  if (currentUser && session.user.id !== currentUser.id) {
+    redirectToAdminLogin();
+  }
+});
+
+/* FETCH ANALYTICS EVENTS */
+
+async function fetchAllEvents(fromDate) {
+  const results = [];
+  const pageSize = 1000;
+  let offset = 0;
+
+  while (true) {
+    const {data,error} = await db
+      .from("analytics_events")
+      .select(
+        "id,user_id,event_type,page_path,website_id,session_id,created_at"
+      )
+      .gte("created_at",fromDate.toISOString())
+      .order("created_at",{ascending:false})
+      .range(offset,offset+pageSize-1);
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) break;
+
+    results.push(...data);
+
+    if (data.length < pageSize) break;
+
+    offset += pageSize;
+  }
+
+  return results;
+}
+
+/* FETCH COUNTS */
+
+async function fetchTableCount(table,filters=[]) {
+  let query = db
+    .from(table)
+    .select("id",{
+      count:"exact",
+      head:true
+    });
+
+  filters.forEach(filter => {
+    if (filter.type === "eq") {
+      query = query.eq(filter.column,filter.value);
+    }
+  });
+
+  const {count,error} = await query;
+
+  if (error) throw error;
+
+  return count || 0;
+}
+
+/* PAGE VIEW EVENT DETECTION */
+
+function isPageView(eventType) {
+  const type = String(eventType || "")
+    .toLowerCase()
+    .replace(/[\s-]/g,"_");
+
+  return [
+    "page_view",
+    "pageview",
+    "page_views",
+    "view_page"
+  ].includes(type);
+}
+
+/* LOAD ANALYTICS */
+
+async function loadAnalytics() {
+  if (!authReady || redirecting) return;
+
+  if (loadingData) {
+    refreshRequested = true;
+    return;
+  }
+
+  loadingData = true;
+  clearError();
+
+  const refreshButton = document.getElementById("refreshButton");
+  refreshButton.disabled = true;
+  refreshButton.textContent = "Loading...";
+
+  try {
+    /* Revalidate the admin session and role before data access. */
+
+    const authorized = await verifyCurrentAdmin();
+    if (!authorized) return;
+
+    const endDate = new Date();
+    const startDate = new Date();
+
+    startDate.setDate(startDate.getDate()-selectedDays+1);
+    startDate.setHours(0,0,0,0);
+
+    document.getElementById("dateDescription").textContent =
+      `${startDate.toLocaleDateString()} – ${endDate.toLocaleDateString()}`;
+
+    document.getElementById("chartPeriod").textContent =
+      `Last ${selectedDays} days`;
+
+    const userId = currentUser.id;
+
+    const [
+      events,
+      customers,
+      published,
+      unpublished
+    ] = await Promise.all([
+      fetchAllEvents(startDate),
+      fetchTableCount("profiles"),
+      fetchTableCount("websites",[
+        {type:"eq",column:"is_published",value:true}
+      ]),
+      fetchTableCount("websites",[
+        {type:"eq",column:"is_published",value:false}
+      ])
+    ]);
+
+    /* Prevent displaying data if the account changed during loading. */
+
+    const stillAuthorized = await verifyCurrentAdmin();
+
+    if (!stillAuthorized || currentUser.id !== userId) return;
+
+    renderAnalytics(events,customers,published,unpublished);
+
+  } catch (error) {
+    console.error("Analytics error:",error);
+
+    showError(
+      "Unable to load analytics. Check your Supabase permissions and RLS policies, then try again."
+    );
+
+  } finally {
+    loadingData = false;
+
+    if (!redirecting) {
+      refreshButton.disabled = false;
+      refreshButton.textContent = "↻ Refresh";
+    }
+
+    if (refreshRequested && authReady && !redirecting) {
+      refreshRequested = false;
+      loadAnalytics();
+    }
+  }
+}
+
+/* RENDER ALL ANALYTICS */
+
+function renderAnalytics(events,customers,published,unpublished) {
+  const pageViews = events.filter(event =>
+    isPageView(event.event_type)
+  );
+
+  const sessions = new Set(
+    events.map(event => event.session_id).filter(Boolean)
+  );
+
+  const users = new Set(
+    events.map(event => event.user_id).filter(Boolean)
+  );
+
+  document.getElementById("totalEvents").textContent =
+    formatNumber(events.length);
+
+  document.getElementById("pageViews").textContent =
+    formatNumber(pageViews.length);
+
+  document.getElementById("uniqueVisitors").textContent =
+    formatNumber(sessions.size);
+
+  document.getElementById("authenticatedUsers").textContent =
+    formatNumber(users.size);
+
+  document.getElementById("totalCustomers").textContent =
+    formatNumber(customers);
+
+  document.getElementById("publishedWebsites").textContent =
+    formatNumber(published);
+
+  document.getElementById("unpublishedWebsites").textContent =
+    formatNumber(unpublished);
+
+  document.getElementById("averageEvents").textContent =
+    formatNumber(events.length/selectedDays);
+
+  renderTrafficChart(events);
+  renderPopularPages(events);
+  renderEventBreakdown(events);
+  renderRecentEvents(events);
+
+  document.getElementById("dataNote").textContent =
+    `Based on ${formatNumber(events.length)} recorded events in the selected ${selectedDays}-day period.`;
+}
+
+/* DAILY TRAFFIC CHART */
+
+function renderTrafficChart(events) {
+  const svg = document.getElementById("trafficChart");
+
+  const daily = {};
+  const today = startOfDay(new Date());
+
+  for (let i=selectedDays-1;i>=0;i--) {
+    const date = new Date(today);
+    date.setDate(today.getDate()-i);
+    daily[getDateKey(date)] = 0;
+  }
+
+  events.forEach(event => {
+    const date = new Date(event.created_at);
+    if (isNaN(date.getTime())) return;
+
+    const key = getDateKey(date);
+
+    if (Object.prototype.hasOwnProperty.call(daily,key)) {
+      daily[key]++;
+    }
+  });
+
+  const values = Object.values(daily);
+  const maximum = Math.max(...values,1);
+
+  const width = 900;
+  const height = 240;
+  const left = 42;
+  const right = 15;
+  const top = 20;
+  const bottom = 37;
+
+  const chartWidth = width-left-right;
+  const chartHeight = height-top-bottom;
+
+  const keys = Object.keys(daily);
+  const step = chartWidth/Math.max(keys.length-1,1);
+
+  const points = values.map((value,index) => ({
+    x:left+index*step,
+    y:top+chartHeight-(value/maximum)*chartHeight,
+    value,
+    key:keys[index]
+  }));
+
+  const horizontalLines = [0,.25,.5,.75,1].map(ratio => {
+    const y = top+chartHeight*ratio;
+
+    return `
+      <line x1="${left}" y1="${y}"
+        x2="${width-right}" y2="${y}"
+        stroke="rgba(179,207,229,.13)"
+        stroke-width="1"/>
+    `;
+  }).join("");
+
+  const path = points.map((point,index) =>
+    `${index===0?"M":"L"} ${point.x} ${point.y}`
+  ).join(" ");
+
+  if (!events.length) {
+    svg.innerHTML = `
+      <text x="450" y="120"
+        text-anchor="middle"
+        fill="#91A8BC"
+        font-size="14">
+        No recorded events in this period
+      </text>
+    `;
+    return;
+  }
+
+  const lastPoint = points[points.length-1];
+
+  const area = `
+    ${path}
+    L ${lastPoint.x} ${top+chartHeight}
+    L ${left} ${top+chartHeight}
+    Z
+  `;
+
+  const circles = points.map(point => `
+    <circle cx="${point.x}" cy="${point.y}" r="3.5" fill="#B3CFE5">
+      <title>${escapeHTML(point.key)}: ${point.value} events</title>
+    </circle>
+  `).join("");
+
+  const labelStep = Math.max(1,Math.ceil(keys.length/7));
+
+  const labels = points.map((point,index) => {
+    if (index%labelStep!==0 && index!==points.length-1) return "";
+
+    const date = new Date(point.key+"T00:00:00");
+
+    const label = date.toLocaleDateString("en-IN",{
+      day:"numeric",
+      month:"short"
+    });
+
+    return `
+      <text x="${point.x}" y="${height-9}"
+        text-anchor="middle"
+        fill="#91A8BC"
+        font-size="10">${escapeHTML(label)}</text>
+    `;
+  }).join("");
+
+  svg.innerHTML = `
+    ${horizontalLines}
+    <path d="${area}" fill="rgba(74,127,167,.17)"/>
+    <path d="${path}" fill="none"
+      stroke="#B3CFE5"
+      stroke-width="3"
+      stroke-linecap="round"
+      stroke-linejoin="round"/>
+    ${circles}
+    ${labels}
+  `;
+}
+
+/* POPULAR PAGES */
+
+function renderPopularPages(events) {
+  const container = document.getElementById("popularPages");
+  const counts = {};
+
+  events.forEach(event => {
+    if (!event.page_path) return;
+    counts[event.page_path] = (counts[event.page_path]||0)+1;
+  });
+
+  const entries = Object.entries(counts)
+    .sort((a,b)=>b[1]-a[1])
+    .slice(0,8);
+
+  if (!entries.length) {
+    container.innerHTML =
+      '<div class="empty">No page-path data available.</div>';
+    return;
+  }
+
+  const maximum = entries[0][1];
+
+  container.innerHTML = entries.map(([page,count])=>`
+    <div class="bar-item">
+      <div class="bar-label">
+        <span>${escapeHTML(page)}</span>
+        <span>${formatNumber(count)}</span>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:${(count/maximum)*100}%"></div>
+      </div>
+    </div>
+  `).join("");
+}
+
+/* EVENT BREAKDOWN */
+
+function renderEventBreakdown(events) {
+  const container = document.getElementById("eventBreakdown");
+  const counts = {};
+
+  events.forEach(event => {
+    const type = event.event_type || "Unknown";
+    counts[type] = (counts[type]||0)+1;
+  });
+
+  const entries = Object.entries(counts)
+    .sort((a,b)=>b[1]-a[1])
+    .slice(0,10);
+
+  if (!entries.length) {
+    container.innerHTML =
+      '<div class="empty">No event data available.</div>';
+    return;
+  }
+
+  const maximum = entries[0][1];
+
+  container.innerHTML = entries.map(([type,count])=>`
+    <div class="bar-item">
+      <div class="bar-label">
+        <span>${escapeHTML(type)}</span>
+        <span>${formatNumber(count)}</span>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:${(count/maximum)*100}%"></div>
+      </div>
+    </div>
+  `).join("");
+}
+
+/* RECENT EVENTS */
+
+function renderRecentEvents(events) {
+  const container = document.getElementById("recentEvents");
+
+  const recent = [...events]
+    .sort((a,b)=>new Date(b.created_at)-new Date(a.created_at))
+    .slice(0,15);
+
+  if (!recent.length) {
+    container.innerHTML = `
+      <tr>
+        <td colspan="3" class="muted">No recent events recorded.</td>
+      </tr>
+    `;
+    return;
+  }
+
+  container.innerHTML = recent.map(event => {
+    const date = new Date(event.created_at);
+
+    const time = isNaN(date.getTime())
+      ? "—"
+      : date.toLocaleString("en-IN",{
+          day:"2-digit",
+          month:"short",
+          hour:"2-digit",
+          minute:"2-digit"
+        });
+
+    return `
+      <tr>
+        <td>${escapeHTML(event.event_type||"Unknown")}</td>
+        <td class="page-name">${escapeHTML(event.page_path||"—")}</td>
+        <td class="muted">${escapeHTML(time)}</td>
+      </tr>
+    `;
+  }).join("");
+}
+
+/* DATE FILTERS */
+
+document.querySelectorAll(".filter").forEach(button => {
+  button.addEventListener("click",async function() {
+    if (!authReady || redirecting) return;
+
+    selectedDays = Number(this.dataset.days);
+
+    document.querySelectorAll(".filter").forEach(item =>
+      item.classList.remove("active")
+    );
+
+    this.classList.add("active");
+
+    await loadAnalytics();
+  });
+});
+
+/* REFRESH */
+
+document.getElementById("refreshButton")
+  .addEventListener("click",loadAnalytics);
+
+/* START */
+
+verifyAdminAccess();
+
+</script>
+</body>
+</html>
